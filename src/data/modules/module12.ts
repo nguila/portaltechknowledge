@@ -306,11 +306,11 @@ public record Money(BigDecimal amount, Currency currency) {
       ],
       architecture: {
         description: [
-          'Contrato REST documentado via OpenAPI 3.1 (Contract-First) atrás de API Gateway com Rate Limiting, autenticação JWT/OAuth2 e paginação por cursor.',
+          'Contrato REST documentado via OpenAPI 3.2 (Contract-First) atrás de API Gateway com Rate Limiting, autenticação JWT/OAuth 2.1 e paginação por cursor.',
         ],
         components: [
           {
-            name: 'OpenAPI 3.1 Specification',
+            name: 'OpenAPI 3.2 Specification',
             role: 'Contrato legível por máquina que gera documentação interativa e valida pedidos/respostas.',
             details: 'Elimina desalinhamentos entre backend e clientes web/móveis.',
           },
@@ -326,11 +326,11 @@ public record Money(BigDecimal amount, Currency currency) {
       ],
       codeExamples: [
         {
-          title: 'Especificação OpenAPI 3.1 para Criação Idempotente e Paginação por Cursor (YAML)',
+          title: 'Especificação OpenAPI 3.2 para Criação Idempotente e Paginação por Cursor (YAML)',
           language: 'yaml',
           explanation:
             'Define contrato REST com cabeçalho `Idempotency-Key` no `POST` e resposta paginada via cursor.',
-          code: `openapi: 3.1.0
+          code: `openapi: 3.2.0
 info:
   title: Orders API
   version: 1.0.0
@@ -741,30 +741,30 @@ def handle_order_request(trace_id: str, order_id: str) -> None:
       id: 'mod12-cap09',
       number: '09',
       title: 'Desenvolvimento em Java',
-      subtitle: 'JVM, Garbage Collection (G1GC / ZGC), Java 17/21 moderno (Records, Sealed Classes, Streams, Virtual Threads) e Spring Boot.',
+      subtitle: 'JVM, Garbage Collection (G1GC / ZGC), Java 21/25 LTS moderno (Records, Sealed Classes, Streams, Virtual Threads) e Spring Boot 4.2.',
       definition: [
-        'O Java moderno (versões LTS 17 e 21+) é um ecossistema empresarial fortemente tipado executado sobre a JVM (Java Virtual Machine) com compilação JIT (Just-In-Time), gestão automática de memória e suporte avançado para concorrência de alta escala e microsserviços (Spring Boot / Quarkus).',
+        'O Java moderno (versões LTS 21 e 25) é um ecossistema empresarial fortemente tipado executado sobre a JVM (Java Virtual Machine) com compilação JIT (Just-In-Time), gestão automática de memória e suporte avançado para concorrência de alta escala e microsserviços (Spring Boot 4.2 / Quarkus).',
       ],
       theory: [
         'A JVM divide a memória em Heap (onde vivem objetos geridos pelo Garbage Collector — G1GC equilibrado por omissão ou ZGC geracional de pausas < 1 ms para heaps gigantes) e Metaspace (metadados de classes).',
-        'O Java moderno evoluiu muito além do código verboso antigo: `record` cria classes de dados imutáveis numa linha; `sealed` classes restringem hierarquias de tipos com Pattern Matching exaustivo no `switch`; a API `Streams` processa coleções declarativamente; e o Java 21 introduziu Virtual Threads (Project Loom) — threads leves geridas pela JVM que permitem escalar milhões de operações I/O concorrentes usando código bloqueante simples e legível sem a complexidade reativa (WebFlux).',
+        'O Java moderno evoluiu muito além do código verboso antigo: `record` cria classes de dados imutáveis numa linha; `sealed` classes restringem hierarquias de tipos com Pattern Matching exaustivo no `switch`; a API `Streams` processa coleções declarativamente; e o Java 21/25 LTS consolidou Virtual Threads (Project Loom) — threads leves geridas pela JVM que permitem escalar milhões de operações I/O concorrentes usando código bloqueante simples e legível sem a complexidade reativa (WebFlux).',
       ],
       technicalDetails: [
         {
           id: 'mod12-cap09-sub01',
           title: 'Boas Práticas em Spring Boot e JVM em Contentores',
           content: [
-            'Em Spring Boot 3+, usar injeção por construtor (sem `@Autowired` em campos), DTOs com `record` e Jakarta Bean Validation (`@Valid`, `@NotNull`), `spring.jpa.open-in-view=false` (para não manter ligações de base de dados abertas durante a renderização JSON!) e ativar Virtual Threads (`spring.threads.virtual.enabled=true`) em Java 21+.',
+            'Em Spring Boot 3+/4.2 (Spring Framework 7), usar injeção por construtor (sem `@Autowired` em campos), DTOs com `record` e Jakarta Bean Validation (`@Valid`, `@NotNull`), `spring.jpa.open-in-view=false` (para não manter ligações de base de dados abertas durante a renderização JSON!) e ativar Virtual Threads (`spring.threads.virtual.enabled=true`) em Java 21/25 LTS.',
           ],
         },
       ],
       architecture: {
         description: [
-          'Stack empresarial Java 21: Spring Boot 3 (Virtual Threads) + Spring Data JDBC/JPA + HikariCP Connection Pool + Actuator/Micrometer (métricas Prometheus) empacotado em imagem JRE minimalista.',
+          'Stack empresarial Java 25 LTS: Spring Boot 4.2 (Virtual Threads) + Spring Data JDBC/JPA + HikariCP Connection Pool + Actuator/Micrometer (métricas Prometheus) empacotado em imagem JRE minimalista.',
         ],
         components: [
           {
-            name: 'Virtual Threads (Java 21)',
+            name: 'Virtual Threads (Java 21/25 LTS)',
             role: 'Mapeiam milhares de threads virtuais leves sobre um pequeno pool de Carrier Threads do SO.',
             details: 'Quando uma Virtual Thread bloqueia em rede/SQL, liberta instantaneamente a thread do SO para outra tarefa.',
           },
@@ -776,7 +776,7 @@ def handle_order_request(trace_id: str, order_id: str) -> None:
         ],
       },
       usageExamples: [
-        'Microsserviços financeiros de alto débito, consumidores Kafka Streams e APIs empresariais Spring Boot 3.',
+        'Microsserviços financeiros de alto débito, consumidores Kafka Streams e APIs empresariais Spring Boot 4.2.',
       ],
       codeExamples: [
         {
@@ -833,11 +833,11 @@ public class OrderController {
         'Sistemas core bancários, seguradoras, pipelines Kafka/Flink/Spark e backends empresariais críticos.',
       ],
       relatedTechnologies: [
-        { name: 'Spring Boot 3 / Micrometer / GraalVM', relationship: 'Framework aplicacional padrão, métricas e compilação nativa AOT.' },
+        { name: 'Spring Boot 4.2 / Micrometer / GraalVM', relationship: 'Framework aplicacional padrão (Spring 7), métricas e compilação nativa AOT.' },
       ],
       summary: [
-        'Java 21 moderniza a linguagem com `records`, `sealed` types, Pattern Matching e Virtual Threads.',
-        'Em Spring Boot, usar Constructor Injection, `open-in-view=false` e `-XX:MaxRAMPercentage` em contentores.',
+        'Java 25 LTS consolida a linguagem moderna com `records`, `sealed` types, Pattern Matching e Virtual Threads.',
+        'Em Spring Boot 4.2, usar Constructor Injection, `open-in-view=false` e `-XX:MaxRAMPercentage` em contentores.',
       ],
     },
     {

@@ -79,17 +79,17 @@ export const module24: ModuleData = {
         diagramId: 'mysql-innodb-acid',
         components: [
           {
-            name: 'Microsoft SQL Server',
-            role: 'SGBD empresarial Windows/Linux (.NET, ERPs, BI/SSRS).',
-            details: 'T-SQL, SQL Server Agent, Always On AG, TDE, Query Store e RLS.',
+            name: 'Microsoft SQL Server 2025',
+            role: 'SGBD empresarial Windows/Linux (.NET, ERPs, BI/SSRS, vetores nativos).',
+            details: 'T-SQL, SQL Server Agent, Always On AG, TDE, Query Store e RLS (17.0).',
           },
           {
-            name: 'MySQL 8.x (InnoDB)',
+            name: 'MySQL 9.7 LTS (InnoDB)',
             role: 'Motor relacional leve e maduro para portais web e CMS.',
-            details: 'Clustered Primary Key, InnoDB Buffer Pool, Binlog PITR e XtraBackup.',
+            details: 'Clustered Primary Key, InnoDB Buffer Pool, Binlog PITR e XtraBackup (linha CalVer 26.x também disponível).',
           },
           {
-            name: 'PostgreSQL 16/17',
+            name: 'PostgreSQL 19',
             role: 'SGBD open-source avançado para APIs modernas, GIS e IA.',
             details: 'MVCC, Autovacuum, WAL/pgBackRest, JSONB, PostGIS e pgvector.',
           },
@@ -150,7 +150,7 @@ SELECT
   AS buffer_pool_hit_ratio_pct;`,
         },
         {
-          title: 'PostgreSQL 17 — Schema, Índice Parcial, Autovacuum & Estatísticas',
+          title: 'PostgreSQL 19 — Schema, Índice Parcial, Autovacuum & Estatísticas',
           language: 'sql',
           explanation:
             'Cria tabela de pedidos com índice parcial apenas para processos ativos e monitoriza tabelas com mais *dead tuples*.',
@@ -179,7 +179,7 @@ LIMIT 10;`,
       ],
       comparisonTable: {
         title: 'Comparativo Prático: SQL Server vs. MySQL vs. PostgreSQL',
-        headers: ['Critério', 'Microsoft SQL Server', 'MySQL 8.x (InnoDB)', 'PostgreSQL 16/17'],
+        headers: ['Critério', 'Microsoft SQL Server 2025', 'MySQL 9.7 LTS (InnoDB)', 'PostgreSQL 19'],
         rows: [
           ['Licenciamento', 'Comercial (Express gratuito c/ limites)', 'Open-Source (GPL) / Enterprise', 'Open-Source Permissivo (PostgreSQL)'],
           ['Ecossistema Típico', 'Windows Server, .NET, Azure SQL, Power BI', 'Web LAMP/PHP, Drupal, WordPress, Java', 'APIs modernas, Docker/K8s, PostGIS, IA'],

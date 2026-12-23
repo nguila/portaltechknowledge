@@ -26,7 +26,7 @@ trivy fs --format cyclonedx --output aibom-cyclonedx.json ./ai-service/`,
       },
     ],
     comparisonTable: {
-      title: 'Ferramentas Atuais por Domínio de AI & Cibersegurança (2025–2026)',
+      title: 'Ferramentas Atuais por Domínio de AI & Cibersegurança (2026)',
       headers: ['Categoria', 'Ferramentas Open-Source / Atuais', 'Soluções Enterprise / Cloud'],
       rows: [
         ['Guardrails & Firewall LLM', 'LLM Guard, NeMo Guardrails, Llama Guard 3', 'Lakera Guard, Azure AI Content Safety, AWS Bedrock Guardrails'],
@@ -159,7 +159,7 @@ print("Unicode oculto detetado:", has_hidden_unicode_smuggling(sample))`,
         id: 'ai-sec-cap05-ext01',
         title: 'Llama Guard 3, Prompt Guard e LiteLLM Security Gateway Unificado',
         content: [
-          'Em vez de acoplar guardrails dentro de cada aplicação Python/Node, a arquitetura recomendada em 2025–2026 coloca um **AI Gateway** central (como *LiteLLM Proxy*, *Kong AI Gateway* ou *Azure API Management*) acoplado a modelos leves de classificação de segurança como **Meta Llama Guard 3** (1B/8B alinhado à taxonomia MLCommons) e **Prompt Guard** (detetor específico de injection/jailbreak).',
+          'Em vez de acoplar guardrails dentro de cada aplicação Python/Node, a arquitetura recomendada em 2026 coloca um **AI Gateway** central (como *LiteLLM Proxy*, *Kong AI Gateway* ou *Azure API Management*) acoplado a modelos leves de classificação de segurança como **Meta Llama Guard 3** (1B/8B alinhado à taxonomia MLCommons) e **Prompt Guard** (detetor específico de injection/jailbreak).',
           'Isto permite aplicar rate limiting por orçamento (*Denial-of-Wallet prevention*), caching semântico, rotação segura de chaves e logging centralizado para todas as equipas num só ponto.',
         ],
       },

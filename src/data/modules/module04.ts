@@ -904,7 +904,7 @@ FROM session_boundaries;`,
       ],
       theory: [
         'Mesmo um plano lógico SQL irrepreensível falha em escala quando uma única chave de agrupamento ou join concentra 80% das linhas (ex.: `customer_id = NULL` ou um cliente institucional gigante). Num Stage com 200 Tasks, 199 Tasks terminam em 5 segundos e 1 Task ("straggler") demora 45 minutos ou rebenta com `java.lang.OutOfMemoryError` / `Container killed by YARN/K8s for exceeding memory limits`.',
-        'O Adaptive Query Execution (AQE, ativo por padrão no Spark 3+) reotimiza o plano físico entre Stages usando estatísticas reais do shuffle concluído: funde automaticamente partições pequenas (`coalescePartitions`), converte SortMergeJoin em BroadcastHashJoin quando um lado filtrado fica pequeno em runtime e divide partições enviesadas (`skewJoin`).',
+        'O Adaptive Query Execution (AQE, ativo por padrão desde o Spark 3+ e consolidado no Spark 4.3) reotimiza o plano físico entre Stages usando estatísticas reais do shuffle concluído: funde automaticamente partições pequenas (`coalescePartitions`), converte SortMergeJoin em BroadcastHashJoin quando um lado filtrado fica pequeno em runtime e divide partições enviesadas (`skewJoin`).',
       ],
       technicalDetails: [
         {
@@ -942,7 +942,7 @@ FROM session_boundaries;`,
         ],
       },
       usageExamples: [
-        'Configuração de sessão Spark 3.5+ ativando AQE completo, Skew Join e ajuste de memória para cargas PySpark.',
+        'Configuração de sessão Spark 4.3 ativando AQE completo, Skew Join e ajuste de memória para cargas PySpark.',
       ],
       codeExamples: [
         {

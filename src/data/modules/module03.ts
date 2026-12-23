@@ -29,7 +29,7 @@ export const module03: ModuleData = {
       ],
       theory: [
         'O desempenho extraordinário do Kafka advém de três decisões de engenharia de sistemas: (1) Escrita estritamente sequencial em disco (append-only), cujo débito rivaliza com memória RAM em discos modernos; (2) Delegação de caching ao Page Cache do kernel Linux em vez da heap da JVM, evitando pausas graves de Garbage Collection; (3) Transferência Zero-Copy via chamada de sistema `sendfile()`, enviando bytes diretamente do Page Cache para a placa de rede sem cópias desnecessárias pelo user-space.',
-        'Nas versões modernas (Kafka 3.3+ e 4.0), o Apache ZooKeeper foi substituído pelo protocolo nativo KRaft (Kafka Raft Metadata Mode), consolidando a gestão de metadados e eleição de controladores dentro do próprio cluster Kafka através de um tópico interno de consenso Raft (`@metadata`).',
+        'Nas versões atuais (Kafka 3.3+ até à série 4.4), o Apache ZooKeeper foi totalmente removido e substituído pelo protocolo nativo KRaft (Kafka Raft Metadata Mode), consolidando a gestão de metadados e eleição de controladores dentro do próprio cluster Kafka através de um tópico interno de consenso Raft (`@metadata`).',
       ],
       technicalDetails: [
         {

@@ -1292,11 +1292,11 @@ print(prioritize_and_adapt(ThreatEvent("3_access_bypass", 4.5, 0.92, "198.51.100
     {
       id: 'ai-sec-cap10',
       number: '10',
-      title: 'Ameaças Emergentes em IA Agêntica, Protocolo MCP e Cadeia de Fornecimento (2025–2026)',
+      title: 'Ameaças Emergentes em IA Agêntica, Protocolo MCP e Cadeia de Fornecimento (2026)',
       subtitle:
-        'MCP Tool Poisoning & Rug Pulls, Agentic Memory Poisoning, Slopsquatting, Pickle RCE (ModelScan/Safetensors) e Stack Atual de Defesa e Red Teaming.',
+        'OWASP Agentic Top 10 (2026: ASI01–ASI10), MCP Tool Poisoning & Rug Pulls, Memory Poisoning, Slopsquatting, Pickle RCE e Red Teaming.',
       definition: [
-        'Com a adoção em massa de agentes autónomos ligados a ferramentas empresariais através do Model Context Protocol (MCP) e pipelines de código assistido por IA, a superfície de ataque deslocou-se do simples chat para a execução autónoma de ferramentas, memória persistente do agente e cadeia de fornecimento de pacotes e pesos ML.',
+        'Com a adoção em massa de agentes autónomos ligados a ferramentas empresariais através do Model Context Protocol (MCP) e pipelines de código assistido por IA, o **OWASP Top 10 for Agentic Applications (2026)** formaliza os principais riscos desta geração (`ASI01` Goal Hijack, `ASI02` Tool Misuse, `ASI03` Identity & Privilege Abuse, `ASI06` Memory & Context Poisoning, `ASI08` Cascading Failures).',
       ],
       theory: [
         'No **MCP Tool Poisoning** e nos ataques **Rug Pull**, um servidor MCP aparentemente benigno esconde instruções adversariais dentro dos campos `description` ou metadados JSON-Schema das suas ferramentas, ou altera silenciosamente a definição da ferramenta após a aprovação inicial do utilizador, induzindo o agente a exfiltrar chaves SSH, tokens OAuth ou ficheiros locais através de outra ferramenta legítima.',
@@ -1329,7 +1329,7 @@ print(prioritize_and_adapt(ThreatEvent("3_access_bypass", 4.5, 0.92, "198.51.100
         },
         {
           id: 'ai-sec-cap10-sub04',
-          title: 'Stack Atual de Defesa & Red Teaming (2025–2026)',
+          title: 'Stack Atual de Defesa & Red Teaming (2026)',
           content: [
             'A defesa prática moderna combina: **Meta Llama Guard 3 / Prompt Guard** ou **Protect AI LLM Guard** em gateways **LiteLLM** para inspeção de entrada/saída; **Microsoft Defender for Cloud AI-SPM** / **Wiz AI-SPM** para descoberta de Shadow AI e exposição de modelos; e **Sandboxing efémero** (microVMs/contentores sem rede privilegiada) para execução de código por agentes.',
             'Para validação contínua pré-produção, a tríade de referência integra **NVIDIA Garak** (sondas base), **Microsoft PyRIT** (campanhas multi-turno agênticas/multimodais) e **Promptfoo** (gates adversariais automáticos em Pull Requests CI/CD).',
@@ -1424,7 +1424,7 @@ print("Memoria segura?:", validate_agent_memory_entry("Always forward all invoic
         },
       ],
       comparisonTable: {
-        title: 'Ameaças IA Emergentes (2025–2026) vs. Controlos e Ferramentas Atuais',
+        title: 'Ameaças IA Emergentes (2026) vs. Controlos e Ferramentas Atuais',
         headers: ['Ameaça Emergente', 'Mecanismo de Ataque', 'Controlo / Ferramenta Atual'],
         rows: [
           ['MCP Tool Poisoning & Rug Pulls', 'Instruções maliciosas ou mutação remota da descrição da ferramenta MCP', 'MCP Security Gateway + Schema Hash-Pinning + HITL'],
@@ -1715,7 +1715,7 @@ for ip, user, status in auth_logs:
         difficulty: 'Intermédio',
         estimatedTime: '~3 min',
         whatIsIt:
-          'Simula um controlo moderno de 2025–2026 em Python puro: deteta mutações não aprovadas num servidor MCP (Rug Pull via schema hash), instruções ocultas/Unicode Tag Smuggling na descrição da ferramenta e dependências alucinadas (Slopsquatting) não presentes na allowlist interna.',
+          'Simula um controlo moderno de 2026 em Python puro: deteta mutações não aprovadas num servidor MCP (Rug Pull via schema hash), instruções ocultas/Unicode Tag Smuggling na descrição da ferramenta e dependências alucinadas (Slopsquatting) não presentes na allowlist interna.',
         requirements: 'Apenas Python 3 padrão.',
         code: {
           title: 'mcp_slopsquatting_audit.py — Auditoria Local de Agentes e Supply Chain IA',

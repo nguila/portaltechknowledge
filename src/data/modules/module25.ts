@@ -196,7 +196,7 @@ persistindo registos e historico de estados em base relacional ACID.
           content: [
             '**Ecossistema:** Padrão de referência para sistemas críticos e de grande escala. **Spring Boot** reduz configuração XML legada através de *auto-configuration*, servidor embutido (Tomcat/Netty) e *starters* (`spring-boot-starter-web`, `data-jpa`, `security`, `validation`, `actuator`).',
             '**Padrão de Camadas:** `@RestController` / `@Controller` (entrada HTTP e validação `@Valid`) -> `@Service` (regras e transações `@Transactional`) -> `JpaRepository` (persistência Hibernate/JPA + Flyway/Liquibase para migrações).',
-            '**Pontos Fortes:** Tipagem forte, desempenho elevado na JVM (Java 17/21 LTS com *Virtual Threads*), maturidade empresarial em Spring Security (OAuth2/JWT) e excelente suporte a REST e SOAP (Spring-WS / Apache CXF).',
+            '**Pontos Fortes:** Tipagem forte, desempenho elevado na JVM (Java 21/25 LTS com *Virtual Threads*), maturidade empresarial em Spring Security (OAuth 2.1/JWT) e excelente suporte a REST e SOAP (Spring-WS / Apache CXF).',
           ],
         },
         {
@@ -205,14 +205,14 @@ persistindo registos e historico de estados em base relacional ACID.
           content: [
             '**PHP MVC Tradicional (sem framework ou legado):** Separa manualmente o ponto único de entrada (`public/index.php` — *Front Controller*), um *Router*, controladores que carregam *Models* com **PDO** (*prepared statements* obrigatórios para evitar SQLi) e *Views* PHP escapadas com `htmlspecialchars()` contra XSS.',
             '**Laravel MVC (Framework Moderno):** Eleva produtividade e segurança mantendo MVC claro: `routes/web.php` e `api.php`, **Controllers** com *Form Requests* (validação), **Eloquent ORM** (proteção mass-assignment via `$fillable`), templates **Blade** (escape XSS automático `{{ }}`), **Migrations/Seeders**, filas (Queues) e autenticação via **Sanctum / Passport (OAuth2)**.',
-            '**Cuidados em Produção:** Utilize PHP 8.2/8.3+ com `OPcache` ativado, `APP_DEBUG=false`, gestão de dependências com **Composer** (`composer.lock` commitado) e nunca concatene variáveis SQL em `PDO::query()`.',
+            '**Cuidados em Produção:** O **PHP 8.2 atinge fim de suporte de segurança a 31 de dezembro de 2026** — utilize **PHP 8.3–8.6** (com **Laravel 13**) e `OPcache` ativado, `APP_DEBUG=false`, gestão de dependências com **Composer** (`composer.lock` commitado) e nunca concatene variáveis SQL em `PDO::query()`.',
           ],
         },
         {
           id: 'mod25-cap02-sub03',
           title: 'iii. C#, ASP.NET MVC e ASP.NET Core (Valorizado)',
           content: [
-            '**Evolução ASP.NET MVC -> ASP.NET Core:** O **ASP.NET MVC** clássico (.NET Framework) corre exclusivamente em Windows/IIS; o **ASP.NET Core** (.NET 8/9 LTS) é multiplataforma (Linux, Docker, Windows/IIS), significativamente mais rápido e unifica MVC (Razor Views), Razor Pages, Web APIs e Minimal APIs no mesmo pipeline de middleware.',
+            '**Evolução ASP.NET MVC -> ASP.NET Core:** O **ASP.NET MVC** clássico (.NET Framework) corre exclusivamente em Windows/IIS; o **ASP.NET Core** (**.NET 10 LTS**) é multiplataforma (Linux, Docker, Windows/IIS), significativamente mais rápido e unifica MVC (Razor Views), Razor Pages, Web APIs e Minimal APIs no mesmo pipeline de middleware.',
             '**Arquitetura e Funcionalidades:** Injeção de dependências nativa (`builder.Services.AddScoped<...>`), **Entity Framework Core** com migrações *Code-First*, validação por *Data Annotations* / FluentValidation, **Swagger/OpenAPI** nativo, e integração de primeira classe com **Windows Auth, Entra ID, OAuth2/JWT e SQL Server**.',
             '**SOAP e Legado:** Pode consumir serviços WSDL legados via `dotnet-svcutil` / `System.ServiceModel` e expor SOAP quando necessário através de **CoreWCF**.',
           ],
@@ -223,7 +223,7 @@ persistindo registos e historico de estados em base relacional ACID.
           content: [
             '**Django (arquitetura MTV = MVC):** O Django chama **MTV** (*Model-Template-View*) ao mesmo conceito MVC: o **Model** (Django ORM + migrações automáticas) é o *Model*, o **Template** (DTL com auto-escape XSS) é a *View*, e a **View** (função/classe) atua como *Controller*! Traz painel administrativo automático (`/admin`), proteção CSRF/SQLi/Clickjacking de série e **Django REST Framework (DRF)** para APIs profissionais.',
             '**Flask em Padrão MVC:** Micro-framework flexível ideal para APIs leves e serviços de integração/IA. Organiza-se em padrão MVC através de **Blueprints** (Controllers/rotas), **SQLAlchemy** (Models), **Jinja2** (Views HTML) e **Pydantic / Marshmallow** para validação estrita de JSON.',
-            '**Execução em Produção:** Nunca use o servidor de desenvolvimento (`runserver` / `flask run`) em produção; utilize **Gunicorn / Uvicorn** atrás de Nginx/reverse proxy.',
+            '**Execução em Produção:** Em **Django 6.1** (Python 3.12–3.15) ou Flask, nunca use o servidor de desenvolvimento (`runserver` / `flask run`) em produção; utilize **Gunicorn / Uvicorn** atrás de Nginx/reverse proxy.',
           ],
         },
       ],
@@ -248,7 +248,7 @@ persistindo registos e historico de estados em base relacional ACID.
           title: 'i. Java (Spring Boot) — Controller REST + Validação e Service',
           language: 'java',
           explanation:
-            'Exemplo canónico Spring Boot 3 com injeção via construtor, validação declarativa e código HTTP 201 Created.',
+            'Exemplo canónico Spring Boot 4.2 (Spring Framework 7) com injeção via construtor, validação declarativa e código HTTP 201 Created.',
           code: `@RestController
 @RequestMapping("/api/v1/pedidos")
 public class PedidoController {
@@ -440,7 +440,7 @@ class Pedido(models.Model):
       subtitle:
         'Interfaces acessíveis, responsivas e seguras com HTML5 semântico, CSS3 moderno, JavaScript ES6+ e frameworks/bibliotecas JS.',
       definition: [
-        'O **desenvolvimento frontend** constrói a camada visual e interativa da aplicação no navegador, garantindo usabilidade, responsividade em vários ecrãs, acessibilidade universal (WCAG 2.1 AA) e comunicação segura com APIs backend.',
+        'O **desenvolvimento frontend** constrói a camada visual e interativa da aplicação no navegador, garantindo usabilidade, responsividade em vários ecrãs, acessibilidade universal (WCAG 2.2 AA / ISO/IEC 40500:2025) e comunicação segura com APIs backend.',
         'Uma base sólida em **HTML5 semântico**, **CSS3 moderno** e **JavaScript (ES6+)** é indispensável antes e durante o uso de qualquer framework (**React**, **Vue** ou **Angular**).',
       ],
       theory: [
@@ -483,7 +483,7 @@ class Pedido(models.Model):
         ],
         diagramId: 'software-hexagonal-rest',
         components: [
-          { name: 'HTML5 Semântico', role: 'Estrutura acessível e compatível com leitores de ecrã.', details: 'Landmarks, formulários nativos, foco por teclado e WCAG 2.1 AA.' },
+          { name: 'HTML5 Semântico', role: 'Estrutura acessível e compatível com leitores de ecrã.', details: 'Landmarks, formulários nativos, foco por teclado e WCAG 2.2 AA.' },
           { name: 'CSS3 (Grid / Flex / Tokens)', role: 'Layout responsivo e sistema visual consistente.', details: 'Variáveis CSS, mobile-first, contraste >= 4.5:1.' },
           { name: 'JavaScript ES6+ / SPA', role: 'Interatividade, gestão de estado e consumo HTTP.', details: 'fetch + async/await, textContent seguro, React/Vue/Angular.' },
         ],
@@ -610,7 +610,7 @@ export function CourseCatalog() {
       ],
       relatedTechnologies: [
         { name: 'TypeScript & Vite', relationship: 'Tipagem estática sobre ES6+ e build rápido de aplicações frontend.' },
-        { name: 'WCAG 2.1 AA / Lighthouse', relationship: 'Auditorias de acessibilidade, desempenho e boas práticas web.' },
+        { name: 'WCAG 2.2 AA / Lighthouse', relationship: 'Auditorias de acessibilidade (ISO/IEC 40500:2025), desempenho e boas práticas web.' },
       ],
       callouts: [
         {
@@ -621,7 +621,7 @@ export function CourseCatalog() {
         },
         {
           variant: 'note',
-          title: 'Acessibilidade é obrigatória em portais públicos (WCAG 2.1 AA)',
+          title: 'Acessibilidade é obrigatória em portais públicos (WCAG 2.2 AA)',
           content:
             'Assegure contraste >= 4.5:1, etiquetas `<label>` associadas a cada input, foco visível por teclado e mensagens de estado com `aria-live="polite"` / `role="alert"`.',
         },
@@ -799,7 +799,7 @@ def consultar_pedido_rest(base_url: str, pedido_id: int, token: str, timeout_s: 
       number: '05',
       title: '2.b) Testes com SoapUI & 2.c) Contratos RESTful com OpenAPI/Swagger',
       subtitle:
-        'Especificação formal de APIs REST com OpenAPI 3.1/Swagger e validação funcional e de integração automatizada com SoapUI.',
+        'Especificação formal de APIs REST com OpenAPI 3.2/Swagger e validação funcional e de integração automatizada com SoapUI.',
       definition: [
         'A especificação **OpenAPI (anteriormente Swagger)** define num ficheiro YAML/JSON legível por máquinas e humanos todos os endpoints, parâmetros, schemas de request/response, códigos de erro e esquemas de segurança (JWT/OAuth2) de uma API RESTful.',
         'O **SoapUI** é a ferramenta clássica de testes funcionais, regressão e integração para serviços **SOAP (via importação direta do WSDL)** e também **REST (via OpenAPI/Swagger)**, permitindo criar *TestSuites*, *Assertions* e serviços simulados (*MockServices*).',
@@ -821,9 +821,9 @@ def consultar_pedido_rest(base_url: str, pedido_id: int, token: str, timeout_s: 
         },
         {
           id: 'mod25-cap05-sub02',
-          title: '2.c) Especificação OpenAPI 3.1 / Swagger',
+          title: '2.c) Especificação OpenAPI 3.2 / Swagger',
           content: [
-            '**Secções Obrigatórias:** `openapi`, `info` (título, versão, contacto), `servers` (ambientes Dev/QA/Prod), `paths` (endpoints e operações), `components/schemas` (reutilização de DTOs), `components/securitySchemes` (`bearerAuth` / `oauth2`) e `responses` padronizadas (`400`, `401`, `403`, `404`, `422`).',
+            '**Secções Obrigatórias:** `openapi`, `info` (título, versão, contacto), `servers` (ambientes Dev/QA/Prod), `paths` (endpoints e operações, incluindo método `QUERY` e streaming no 3.2), `components/schemas` (reutilização de DTOs), `components/securitySchemes` (`bearerAuth` / `oauth2`) e `responses` padronizadas (`400`, `401`, `403`, `404`, `422`).',
             '**Qualidade do Contrato:** Inclua exemplos realistas (sem dados pessoais reais!), restrições (`minLength`, `pattern`, `enum`, `format: date-time`) e `operationId` único por endpoint para geração limpa de SDKs.',
             '**Linting em CI:** Valide alterações ao contrato com ferramentas como **Spectral** ou **Redocly CLI** para impedir *breaking changes* acidentais em produção.',
           ],
@@ -835,7 +835,7 @@ def consultar_pedido_rest(base_url: str, pedido_id: int, token: str, timeout_s: 
         ],
         diagramId: 'cicd-gitops-pipeline',
         components: [
-          { name: 'OpenAPI 3.1 / Swagger UI', role: 'Fonte única da verdade para APIs RESTful.', details: 'Schemas reutilizáveis, securitySchemes JWT/OAuth2 e exemplos.' },
+          { name: 'OpenAPI 3.2 / Swagger UI', role: 'Fonte única da verdade para APIs RESTful.', details: 'Schemas reutilizáveis, securitySchemes JWT/OAuth2 e exemplos.' },
           { name: 'SoapUI TestSuites', role: 'Testes funcionais, regressão e integração SOAP/REST.', details: 'Assertions XPath/JSONPath, SLA, Property Transfer e MockServices.' },
           { name: 'Spectral / CI Runner', role: 'Garante conformidade automática antes do merge.', details: 'Deteta contratos inválidos ou quebras de compatibilidade.' },
         ],
@@ -845,11 +845,11 @@ def consultar_pedido_rest(base_url: str, pedido_id: int, token: str, timeout_s: 
       ],
       codeExamples: [
         {
-          title: 'openapi.yaml — Contrato RESTful OpenAPI 3.1 com JWT Bearer',
+          title: 'openapi.yaml — Contrato RESTful OpenAPI 3.2 com JWT Bearer',
           language: 'yaml',
           explanation:
             'Especificação completa mínima com reutilização de schemas, códigos HTTP e esquema de segurança `bearerAuth`.',
-          code: `openapi: 3.1.0
+          code: `openapi: 3.2.0
 info:
   title: API de Gestao de Pedidos Institucionais
   version: 1.0.0
@@ -937,7 +937,7 @@ Source: $.id   -->   Target: TestCase Property "pedidoId"`,
           language: 'bash',
           explanation:
             'Automatiza a validação do contrato OpenAPI antes do build e executa uma `TestSuite` SoapUI em modo headless gerando relatórios JUnit XML.',
-          code: `# 1) Lint ao contrato OpenAPI 3.1 (deteta erros e desvios de estilo)
+          code: `# 1) Lint ao contrato OpenAPI 3.2 (deteta erros e desvios de estilo)
 npx --yes @stoplight/spectral-cli lint openapi.yaml
 
 # 2) Executar projeto SoapUI em CI (gerar relatorio JUnit XML)
@@ -1135,7 +1135,7 @@ curl -sS -H "Authorization: Bearer $TOKEN" "$OOAPI_BASE_URL/courses?pageSize=20&
       ],
       relatedTechnologies: [
         { name: 'Keycloak / Microsoft Entra ID / Autenticação.Gov', relationship: 'Provedores OAuth 2.0 / OIDC / SAML2 para identidade institucional.' },
-        { name: 'OpenAPI 3.1 + OOAPI Specification', relationship: 'Modelos oficiais de contratos para interoperabilidade aberta.' },
+        { name: 'OpenAPI 3.2 + OOAPI Specification', relationship: 'Modelos oficiais de contratos para interoperabilidade aberta.' },
       ],
       callouts: [
         {
