@@ -16,12 +16,13 @@ const RAW_AI_CYBERSECURITY_MODULE: ModuleData = {
   domainLabel: 'IA & Cibersegurança',
   iconName: 'BrainCircuit',
   description:
-    'Convergência entre Inteligência Artificial e Cibersegurança em ambiente empresarial e setor público: visão estratégica Threat Flow (8 etapas) vs. Defense-in-Depth (Identify & Prevent, Detect & Analyze, Respond & Adapt), IA defensiva para SOC/SIEM/UEBA e RAG, ameaças OWASP Top 10 for LLM & MITRE ATLAS, guardrails Zero-Trust, deepfakes, Shadow AI (RGPD/EU AI Act/NIS2) e Red Teaming contínuo.',
+    'Convergência entre Inteligência Artificial e Cibersegurança em ambiente empresarial e setor público: visão estratégica Threat Flow (8 etapas) vs. Defense-in-Depth (Identify & Prevent, Detect & Analyze, Respond & Adapt), IA defensiva para SOC/SIEM/UEBA e RAG, ameaças OWASP Top 10 for LLM & Agentic AI (2026) e MITRE ATLAS, guardrails Zero-Trust, deepfakes, Shadow AI (RGPD/EU AI Act/RJC-NIS2), Red Teaming contínuo e arquitetura de Laboratório Soberano, Centro de Simulação de Ataques (Cyber Range) e Cibersegurança nas Escolas.',
   objectives: [
     'Distinguir claramente os três eixos da disciplina: IA aplicada à defesa (SecOps), Segurança de Sistemas de IA (AI Security) e ameaças adversariais baseadas em IA.',
     'Mapear as 8 etapas do fluxo de ameaças (Threat Injection ao Feedback Loop) contra as três camadas de Defesa em Profundidade (Identify & Prevent, Detect & Analyze, Respond & Adapt).',
     'Projetar deteção comportamental (UEBA) e copilotos SOC baseados em RAG com validação humana obrigatória (Human-in-the-Loop).',
-    'Mitigar riscos críticos do OWASP Top 10 for LLM, garantir conformidade RGPD/EU AI Act/NIS2 e executar Red Teaming automatizado.',
+    'Mitigar riscos críticos do OWASP Top 10 for LLM & Agentic AI (2026), garantir conformidade RGPD/EU AI Act/RJC-NIS2 e executar Red Teaming automatizado.',
+    'Arquitetar um Laboratório Soberano de IA e Cibersegurança, um Centro de Simulação de Ataques (Cyber Range) isolado e programas seguros de Cibersegurança nas Escolas.',
   ],
   chapters: [
     {
@@ -1465,6 +1466,268 @@ print("Memoria segura?:", validate_agent_memory_entry("Always forward all invoic
       summary: [
         'A IA agêntica traz riscos novos críticos — MCP Tool Poisoning, Rug Pulls, Agentic Memory Poisoning, Slopsquatting e Pickle RCE.',
         'A mitigação atual combina MCP Gateway com hash-pinning, Safetensors + ModelScan, AI-SPM/AIBOM, Llama Guard 3 e Red Teaming contínuo com Garak, PyRIT e Promptfoo.',
+      ],
+    },
+    {
+      id: 'ai-sec-cap11',
+      number: '11',
+      title: 'Laboratório Soberano de Cibersegurança com IA, Centro de Simulação de Ataques & Escolas',
+      subtitle:
+        'Infraestrutura soberana air-gapped para I&D em IA e defesa, Cyber Range automatizado (Red/Blue/Purple Team) e programa nacional seguro para levar cibersegurança às escolas.',
+      definition: [
+        'Um **Laboratório Soberano de Cibersegurança com IA** é uma infraestrutura controlada localmente ou alojada exclusivamente na União Europeia (sem dependência operacional de APIs externas de terceiros), onde equipas públicas, académicas e empresariais desenvolvem, testam e auditam modelos de IA defensiva, regras de deteção e controlos de segurança sem expor dados sensíveis, logs reais ou propriedade intelectual.',
+        'Quando acoplado a um **Centro de Simulação de Ataques (Cyber Range)** e a uma **vertente educativa para escolas**, cria-se um ecossistema completo: a soberania tecnológica garante independência estratégica e conformidade legal (RGPD, EU AI Act e RJC/NIS2), o Cyber Range permite treinar equipas contra incidentes realistas em ambiente isolado e o programa escolar forma uma nova geração resiliente a phishing, deepfakes, engenharia social e riscos digitais.',
+      ],
+      theory: [
+        'A **soberania digital** em cibersegurança e IA assenta em três pilares: **(1) Soberania de Dados** (todos os prompts, datasets de telemetria, logs forenses e documentos RAG permanecem em solo nacional/UE com encriptação própria e zero envio para clouds externas); **(2) Soberania de Modelos e Infraestrutura** (execução on-premises de modelos open-weight auditados em formato Safetensors via vLLM ou Ollama, com GPUs locais ou cloud soberana europeia e redes segmentadas *air-gapped*); e **(3) Soberania Operacional** (capacidade de continuar a investigar, treinar e responder mesmo em cenários de corte de conectividade internacional ou bloqueio de fornecedores).',
+        'No **Centro de Simulação de Ataques (Cyber Range)**, reproduzem-se arquiteturas realistas — redes corporativas com Active Directory, Linux, Kubernetes, serviços web, APIs, e-mail, IoT/OT e aplicações IA — na forma de **gémeos digitais descartáveis** provisionados por Infraestrutura como Código (IaC: OpenTofu/Terraform, Ansible, Proxmox VE ou Kubernetes). A IA local atua como multiplicador seguro: gera cenários dinâmicos de ataque mapeados ao MITRE ATT&CK / ATLAS, cria dados sintéticos realistas (utilizadores, e-mails, logs) sem usar dados pessoais reais e apoia equipas Blue Team na triagem e avaliação pós-exercício (*debriefing*).',
+        'Levar **cibersegurança às escolas** exige rigor pedagógico e proteção reforçada de menores: não se trata de ensinar técnicas ofensivas em redes reais, mas de construir **literacia digital crítica, cidadania segura e pensamento defensivo**. Com sandboxes isolados sem acesso à internet externa e conteúdos adaptados por ciclo de ensino, alunos e professores aprendem na prática a identificar phishing, golpes com voz/vídeo deepfake, manipulação de algoritmos, proteção de contas (MFA/passkeys) e boas práticas de privacidade — enquanto estudantes mais velhos (secundário/profissional) podem progredir para laboratórios CTF (*Capture The Flag*) éticos e introdução à defesa de redes e IA.',
+      ],
+      technicalDetails: [
+        {
+          id: 'ai-sec-cap11-sub01',
+          title: 'Pilar 1 — Arquitetura do Laboratório Soberano de IA & Cibersegurança',
+          content: [
+            '**Computação e Inferência Local:** Servidores on-premises (ou data center público nacional/UE) equipados com GPUs dedicadas executando modelos open-weight auditados em formato `.safetensors` (ex.: família Llama, Mistral, Qwen ou modelos especializados em código/segurança) via **vLLM** ou **Ollama**, sem saída de rede por omissão (`egress deny`).',
+            '**Segmentação de Redes (3 Zonas):** *Zona de Gestão* (administração via bastion/PAW com MFA FIDO2 e RBAC estrito), *Zona de Modelos & RAG* (API Gateway interno, Vector DB com ACLs, base de conhecimento MISP/ATT&CK/Sigma e repositório interno de pacotes espelhados para impedir *Slopsquatting*) e *Zona de Detonação/Sandbox* (totalmente isolada, sem rotas para a rede administrativa nem para a internet).',
+            '**Soberania da Cadeia de Fornecimento:** Espelhos locais (*offline mirrors*) de imagens Docker assinadas (Cosign), pacotes PyPI/npm aprovados, pesos ML verificados com **Protect AI ModelScan** e inventário **CycloneDX AIBOM**. Nenhum modelo ou script entra na zona principal sem passar por quarentena, verificação de hash e revisão humana.',
+            '**Conformidade & Auditoria:** Registo imutável de acessos, prompts e experiências (para auditorias **ISO/IEC 27001:2022**, **ISO/IEC 42001:2023**, **RJC/NIS2 — DL 125/2025** e **EU AI Act**). O laboratório deve usar preferencialmente **dados sintéticos ou anonimizados** com DPIA formal quando envolver qualquer telemetria derivada de operação real.',
+          ],
+        },
+        {
+          id: 'ai-sec-cap11-sub02',
+          title: 'Pilar 2 — Centro de Simulação de Ataques (Cyber Range) com IA',
+          content: [
+            '**Gémeos Digitais Efêmeros (IaC):** Cada exercício sobe uma topologia isolada em minutos usando **Proxmox VE** (para VMs Windows/AD/Linux/firewalls) ou **Kubernetes** (para apps web, microsserviços e APIs IA), descrita em **OpenTofu/Terraform + Ansible**. No final da sessão, todo o ambiente é destruído e reposto num estado limpo imutável (*immutable golden images*).',
+            '**Exercícios Red, Blue e Purple Team:** *Blue Team* (analistas treinam deteção no Wazuh/SIEM, resposta a incidentes, escrita de regras Sigma/KQL e contenção sob pressão); *Red Team Autorizado* (testes controlados em alvos internos com *rules of engagement* estritas e *kill-switch* imediato); *Purple Team* (execução guiada de técnicas MITRE ATT&CK e MITRE ATLAS validando se os alertas disparam e refinando regras *Detection-as-Code*).',
+            '**IA Local no Ciclo de Simulação:** Um motor IA soberano apoia três tarefas defensivas seguras: (1) gerar *traffic & persona noise* sintético (e-mails de rotina, tráfego web, tickets) para que o ataque não fique óbvio num laboratório vazio; (2) criar variantes de cenários de phishing e Prompt Injection para treino realista; e (3) atuar como tutor/avaliador automático pós-exercício, correlacionando a linha temporal de ações do aluno com métricas reais (MTTD, MTTR, cobertura ATT&CK e erros de contenção).',
+            '**Salvaguardas Obrigatórias (Uso Dual):** Zero acesso direto a ativos de produção; bloqueio físico/firewall de saída (*egress never-list* + *drop* por omissão); marcação clara de artefactos de simulação; e revisão ética/jurídica prévia antes de introduzir ferramentas ofensivas automatizadas.',
+          ],
+        },
+        {
+          id: 'ai-sec-cap11-sub03',
+          title: 'Pilar 3 — Levar Cibersegurança às Escolas de Forma Segura e Inclusiva',
+          content: [
+            '**Progressão Pedagógica por Idade:** *1.º e 2.º Ciclos (6–12 anos):* jogos de higiene digital, palavras-passe fortes, privacidade de fotografias, reconhecer enganos e pedir ajuda a um adulto; *3.º Ciclo (12–15 anos):* phishing/smishing, proteção contra ciberbullying e sextortion, verificação de fontes, deepfakes de áudio/imagem e uso crítico de IA generativa; *Ensino Secundário e Profissional (15–18 anos):* fundamentos de redes, Linux, encriptação, segurança web defensiva, ética em cibersegurança e competições **CTF educativas** (equipes mistas em sandbox 100% isolado).',
+            '**Arquitetura Técnica para Escolas:** Os laboratórios escolares acedem via browser (Guacamole / VS Code Web / terminal sandbox) a contentores efémeros alojados no servidor soberano central ou numa *Lab-in-a-Box* local (ex.: mini-servidor Proxmox/K3s com switch gerido). **Não é necessário instalar ferramentas de segurança nos portáteis dos alunos**, eliminando riscos de má utilização fora da aula e reduzindo custos de hardware nas escolas.',
+            '**Proteção de Menores e Privacidade (RGPD):** Contas de laboratório pseudonimizadas (`equipa-07-aluno-a`, sem nome completo, NIF ou e-mail pessoal real), zero recolha de dados biométricos ou perfis comportamentais invasivos, moderação docente obrigatória e proibição estrita de testes em redes escolares reais ou websites externos.',
+            '**Formação de Professores e Ligação à Comunidade:** O sucesso do programa depende mais da capacitação docente do que do hardware — criar guias de aula de 45–90 minutos prontos a usar, sessões práticas para professores de TIC e disciplinas transversais (Cidadania, Português, Matemática, Filosofia) e iniciativas abertas a pais/encarregados de educação sobre fraudes online e segurança com IA.',
+          ],
+        },
+        {
+          id: 'ai-sec-cap11-sub04',
+          title: 'Roteiro de Implementação em 3 Fases (do Piloto à Escala Nacional)',
+          content: [
+            '**Fase 1 — Núcleo Soberano & Piloto Técnico (Meses 1–3):** Montar um rack/servidor piloto on-premises com segmentação VLAN (`mgmt`, `ai-core`, `range`, `school-sandbox`), Ollama/vLLM local, Wazuh SIEM + MISP e 3 cenários base (phishing, ransomware simulado com dados fictícios e Prompt Injection). Validar política de *egress zero-trust* e *reset* automático.',
+            '**Fase 2 — Centro de Simulação & Certificação Interna (Meses 4–8):** Automatizar cenários via OpenTofu/Ansible, integrar avaliação de métricas (MTTD/MTTR, cobertura MITRE ATT&CK/ATLAS) e iniciar exercícios mensais *Purple Team* com equipas de TI, municípios, hospitais, universidades ou organismos públicos.',
+            '**Fase 3 — Rede de Escolas & Ecossistema Aberto (Meses 9–18):** Lançar kits pedagógicos validados com docentes em 5–10 escolas piloto, realizar o primeiro torneio interescolar de CTF ético e cidadania digital, recolher feedback de professores/alunos e publicar conteúdos abertos (Creative Commons) para escalar a mais agrupamentos escolares.',
+          ],
+        },
+        {
+          id: 'ai-sec-cap11-sub05',
+          title: 'Métricas de Impacto, Sustentabilidade e Ética',
+          content: [
+            '**Indicadores do Laboratório e Cyber Range:** Tempo de provisionamento e reset de cenário (< 5 minutos), zero incidentes de fuga de rede (*egress violations*), número de regras Sigma/KQL validadas em simulação antes de produção, redução do MTTD/MTTR das equipas participantes e % de conformidade com checklists RJC/NIS2 e ISO 42001.',
+            '**Indicadores do Programa Escolar:** Número de turmas e professores capacitados, equilíbrio de género na participação em clubes de cibersegurança/CTF, evolução em questionários práticos pré/pós-oficina (ex.: taxa de deteção de phishing e deepfakes) e índice de satisfação docente.',
+            '**Carta de Ética e Uso Responsável:** Todo participante (adulto ou estudante) assina um compromisso simples de uso exclusivamente ético e defensivo dentro do laboratório autorizado. O foco permanente é **proteger pessoas, escolas e serviços essenciais** — nunca incentivar intrusão não autorizada.',
+          ],
+        },
+      ],
+      architecture: {
+        description: [
+          'Topologia de referência ligando três ambientes fisicamente e logicamente segregados: o Laboratório Soberano de IA (inferência local e RAG em conformidade UE), o Centro de Simulação de Ataques (Cyber Range efémero com telemetria OCSF -> SIEM) e os sandboxes pedagógicos seguros para escolas.',
+        ],
+        diagramId: 'sovereign-ai-cyber-lab',
+        components: [
+          {
+            name: 'Núcleo Soberano IA (On-Premises / UE)',
+            role: 'Serve LLMs open-weight auditados (vLLM/Ollama) e RAG interno sem envio de dados para APIs externas.',
+            details: 'Pesos Safetensors, ModelScan, espelho offline de pacotes, Guardrails e logs auditáveis.',
+          },
+          {
+            name: 'Orquestrador do Cyber Range (IaC)',
+            role: 'Provisiona e destrói gémeos digitais de rede em minutos para treinos Red/Blue/Purple Team.',
+            details: 'Proxmox VE / K3s + OpenTofu + Ansible + imagens golden imutáveis + VLANs air-gapped.',
+          },
+          {
+            name: 'Stack Defensiva de Telemetria',
+            role: 'Recolhe eventos dos exercícios para treino realista de analistas SOC e validação Detection-as-Code.',
+            details: 'Wazuh / SIEM local, normalização OCSF, regras Sigma/ATT&CK e avaliação MTTD/MTTR.',
+          },
+          {
+            name: 'Portal Escolar Sandbox',
+            role: 'Acesso via browser para alunos e professores sem instalar ferramentas ofensivas nos equipamentos pessoais.',
+            details: 'Contas pseudonimizadas, zero acesso à internet externa, reset automático no fim da aula e CTFs éticos.',
+          },
+        ],
+      },
+      usageExamples: [
+        'Exercício municipal/hospitalar em Cyber Range soberano simulando phishing + tentativa de acesso privilegiado, com triagem assistida por IA local sem enviar um único log para fora do país.',
+        'Oficina de 90 minutos no ensino secundário ("Detetar Phishing, Deepfakes e Enganar um Chatbot") usando sandbox isolado por browser e contas anónimas geradas automaticamente para a turma.',
+        'Validação pré-produção de um novo copiloto interno de IA (RAG) contra ataques OWASP LLM & Agentic Top 10 (2026) no laboratório soberano antes de aprovar a entrada em operação.',
+      ],
+      codeExamples: [
+        {
+          title: 'Política de Isolamento Soberano (Air-Gap + Egress Never-List) para Laboratório & Escolas (YAML)',
+          language: 'yaml',
+          explanation:
+            'Modelo declarativo de segmentação para Kubernetes / Lab Gateway garantindo zero saída para a internet nas zonas de simulação e escola, acesso apenas ao LLM soberano local e contas pseudonimizadas.',
+          code: `# sovereign-lab-policy.yaml — Segregacao de 3 zonas (IA Soberana, Cyber Range, Escolas)
+lab_profile:
+  sovereignty_mode: "eu-onprem-airgap"
+  external_cloud_llm_allowed: false
+  package_source: "internal-mirrored-registry.lab.local"
+  model_format_required: "safetensors"
+  compliance_baselines: ["RGPD", "EU-AI-ACT-ART50", "RJC-NIS2-DL125-2025", "ISO-42001"]
+
+network_zones:
+  - name: "ai-sovereign-core"
+    vlan_id: 20
+    internet_egress: "deny"
+    allowed_inbound: ["range-orchestrator", "school-portal-gateway"]
+    services: ["vllm-local:8000", "rag-vector-db:5432", "guardrails-proxy:8080"]
+
+  - name: "cyber-range-arena"
+    vlan_id: 40
+    internet_egress: "deny"
+    inter_team_isolation: true
+    auto_reset_after_minutes: 180
+    kill_switch_enabled: true
+    telemetry_sink: "siem-ocsf-local.vlan30:1514"
+
+  - name: "school-education-sandbox"
+    vlan_id: 60
+    internet_egress: "deny"
+    student_accounts_mode: "pseudonymized-ephemeral"
+    require_teacher_session_approval: true
+    client_access: "browser-only-no-local-tools"
+    offensive_tools_exposure: "disabled-defensive-and-ctf-only"`,
+        },
+        {
+          title: 'Blueprint de Exercício Educativo & Validação Segura de Cenário (Python)',
+          language: 'python',
+          explanation:
+            'Script de validação pré-aula (apenas Python 3 padrão) que bloqueia qualquer cenário do Cyber Range ou das escolas se tentar usar internet externa, dados pessoais reais ou alvos fora da rede privada do laboratório.',
+          code: `from ipaddress import ip_network, ip_address
+import re
+
+ALLOWED_LAB_NETS = [ip_network("10.40.0.0/16"), ip_network("10.60.0.0/16")]
+PII_PATTERNS = [re.compile(r"\\b\\d{9}\\b"), re.compile(r"[\\w.-]+@(?!escola\\.lab)[\\w.-]+\\.\\w+")]
+
+def validate_exercise_manifest(manifest: dict) -> list[str]:
+    errors: list[str] = []
+
+    if manifest.get("internet_egress") != "deny":
+        errors.append("BLOQUEADO: Exercício deve ter internet_egress='deny'.")
+
+    for target in manifest.get("targets", []):
+        ip = ip_address(target)
+        if not any(ip in net for net in ALLOWED_LAB_NETS):
+            errors.append(f"BLOQUEADO: Alvo fora da VLAN isolada do laboratório ({target}).")
+
+    payload_text = str(manifest.get("synthetic_dataset", ""))
+    if any(p.search(payload_text) for p in PII_PATTERNS):
+        errors.append("BLOQUEADO: Possível dado pessoal real (NIF/email externo) detetado.")
+
+    if manifest.get("audience") == "school":
+        if not manifest.get("teacher_supervision", False):
+            errors.append("BLOQUEADO: Sessão escolar exige supervisão docente ativa.")
+        if not manifest.get("pseudonymized_accounts", False):
+            errors.append("BLOQUEADO: Sessão escolar exige contas pseudonimizadas.")
+
+    return errors
+
+sample_school_lab = {
+    "title": "Deteção de Phishing e Deepfake (9.º ano)",
+    "audience": "school",
+    "internet_egress": "deny",
+    "targets": ["10.60.12.10"],
+    "synthetic_dataset": "Email de teste enviado para aluno01@escola.lab com link falso .lab",
+    "teacher_supervision": True,
+    "pseudonymized_accounts": True,
+}
+
+issues = validate_exercise_manifest(sample_school_lab)
+print("Estado do cenário:", "APROVADO PARA AULA" if not issues else issues)`,
+        },
+        {
+          title: 'Regras de Firewall nftables para Isolar a VLAN do Cyber Range / Escolas (Bash)',
+          language: 'bash',
+          explanation:
+            'Aplica bloqueio estrito de saída para a internet e para a rede administrativa a partir da interface de laboratório/escola (`vlan60`), permitindo apenas comunicação para o portal/tutor local.',
+          code: `# Exemplo de politica nftables minimalista para gateway de laboratorio isolado
+sudo nft add table inet sovereign_lab
+sudo nft 'add chain inet sovereign_lab forward { type filter hook forward priority 0; policy drop; }'
+
+# Permitir trafego de respostas ja estabelecidas
+sudo nft add rule inet sovereign_lab forward ct state established,related accept
+
+# Permitir acesso da VLAN Escola (10.60.0.0/16) APENAS ao proxy pedagogico local (10.20.0.10:8080)
+sudo nft add rule inet sovereign_lab forward ip saddr 10.60.0.0/16 ip daddr 10.20.0.10 tcp dport 8080 accept
+
+# Registar e descartar qualquer tentativa de fuga para a internet ou outras redes
+sudo nft add rule inet sovereign_lab forward ip saddr 10.60.0.0/16 log prefix "LAB-EGRESS-BLOCKED: " drop`,
+        },
+      ],
+      comparisonTable: {
+        title: 'Comparativo dos Três Pilares: Laboratório Soberano vs. Cyber Range vs. Programa Escolas',
+        headers: ['Dimensão', 'Laboratório Soberano de IA', 'Centro de Simulação (Cyber Range)', 'Programa Cibersegurança nas Escolas'],
+        rows: [
+          ['Objetivo Principal', 'I&D seguro, avaliação e soberania de modelos/defesas IA', 'Treinar equipas Red/Blue/Purple Team contra ataques realistas', 'Literacia digital, pensamento crítico, ética e talento futuro'],
+          ['Público-Alvo', 'Engenheiros IA, SecOps, investigadores, setor público', 'Analistas SOC, admins, equipas de resposta (CSIRT/CERT)', 'Alunos (6–18 anos), professores e encarregados de educação'],
+          ['Dados Utilizados', 'Dados sintéticos, Threat Intel próprio, logs anonimizados', 'Gémeos digitais e ruído realista 100% fictício', 'Exemplos pedagógicos sintéticos e contas pseudonimizadas'],
+          ['Nível de Isolamento', 'Air-gapped / EU-only, egress deny, espelhos locais', 'VLANs descartáveis com kill-switch e reset automático', 'Sandbox via browser, zero ferramentas locais, zero internet'],
+          ['Métricas de Sucesso', 'Cobertura ATT&CK/ATLAS, ASR Red Team, auditoria AIBOM', 'MTTD, MTTR, regras Sigma validadas, prontidão em incidentes', 'Turmas/docentes formados, deteção de phishing/deepfakes, ética'],
+          ['Conformidade Chave', 'RGPD, EU AI Act, ISO/IEC 42001 & 27001', 'RJC/NIS2 (DL 125/2025), Rules of Engagement assinadas', 'RGPD (proteção de menores), Carta Ética e supervisão docente'],
+        ],
+      },
+      advantages: [
+        'Garante total independência tecnológica e confidencialidade: nenhum log, modelo ou dado sensível sai da infraestrutura soberana controlada pela organização ou pelo Estado.',
+        'Transforma o treino de cibersegurança de apresentações teóricas em prática segura e mensurável (Cyber Range + CTFs), com reposição automática em minutos.',
+        'Combate a escassez estrutural de talento em cibersegurança desde a escola, envolvendo crianças, jovens e professores com foco em prevenção, cidadania e ética.',
+        'Reaproveita o mesmo investimento de hardware e orquestração para servir I&D institucional, exercícios de resposta a crises e educação comunitária.',
+      ],
+      limitations: [
+        'Investimento inicial elevado em hardware GPU local, energia, refrigeração e manutenção de espelhos offline (modelos e pacotes).',
+        'Operar um Cyber Range exige curadoria constante de cenários e salvaguardas rigorosas para evitar má utilização ou desatualização face a novas ameaças.',
+        'Em escolas, a maior barreira não é tecnológica mas humana: sem formação prática contínua de docentes e tempo protegido no currículo, o impacto dilui-se.',
+      ],
+      bestPractices: [
+        'Adotar uma arquitetura de *default-deny egress* desde o primeiro dia: se o laboratório precisar de um novo modelo ou pacote, passa por processo explícito de quarentena, hash e ModelScan.',
+        'Usar exclusivamente dados sintéticos ou rigorosamente anonimizados em simulações e aulas — nunca colocar dados pessoais de cidadãos ou alunos num Cyber Range.',
+        'Disponibilizar os laboratórios escolares 100% via browser com contas pseudonimizadas efémeras e um botão físico/lógico de *kill-switch* sob controlo do professor.',
+        'Envolver desde o início o CNCS, universidades, centros de formação docente e municípios para alinhar conteúdos com o RJC/NIS2 e criar escala sustentável.',
+        'Medir impacto real com exercícios antes/depois (MTTD/MTTR no Cyber Range; capacidade prática de reconhecer phishing e deepfakes nas escolas).',
+      ],
+      enterpriseUseCases: [
+        'Entidades públicas, municípios e hospitais em Portugal que pretendem testar planos de resposta a incidentes (RJC/NIS2) e validar assistentes de IA locais sem enviar logs para clouds fora da UE.',
+        'Universidades, politécnicos e centros tecnológicos criando polos regionais de soberania digital com Cyber Range partilhado entre investigação, empresas locais e escolas secundárias.',
+        'Programas educativos e clubes de cibersegurança em agrupamentos escolares combinando literacia em segurança digital, combate a fraudes com IA e preparação ética para competições nacionais/europeias (ECSC).',
+      ],
+      relatedTechnologies: [
+        { name: 'Proxmox VE / K3s + OpenTofu / Ansible', relationship: 'Base open-source soberana para provisionar e destruir cenários do Cyber Range de forma reprodutível.' },
+        { name: 'Ollama / vLLM + Safetensors + ModelScan', relationship: 'Execução local de modelos IA soberanos com verificação de segurança de pesos.' },
+        { name: 'Wazuh + MISP + Sigma / OCSF', relationship: 'Stack aberta de SIEM, Threat Intelligence e regras de deteção para treino Blue/Purple Team.' },
+        { name: 'CTFd / Apache Guacamole', relationship: 'Plataforma aberta para competições CTF educativas e acesso remoto via browser seguro nas escolas.' },
+      ],
+      callouts: [
+        {
+          variant: 'warning',
+          title: 'Ética e Proteção de Menores nas Escolas: Ensino Defensivo em Sandbox Isolado',
+          content:
+            'Qualquer programa escolar de cibersegurança deve manter isolamento total da internet externa, proibir explicitamente testes em redes escolares reais ou sites de terceiros e trabalhar com contas pseudonimizadas sob supervisão docente. O foco é formar defensores críticos e cidadãos digitais responsáveis.',
+        },
+        {
+          variant: 'best-practice',
+          title: 'Comece Pequeno, Prove Isolamento e Escale com Parcerias',
+          content:
+            'Um único servidor on-premises bem segmentado (VLANs + nftables + Proxmox + Ollama + Wazuh) já permite demonstrar valor real em poucas semanas — servindo primeiro para 3 cenários práticos internos e uma oficina piloto numa escola local antes de investir em escala nacional.',
+        },
+      ],
+      summary: [
+        'O Laboratório Soberano garante controlo total sobre dados, modelos IA e operação defensiva (RGPD, EU AI Act, ISO 42001 e RJC/NIS2).',
+        'O Centro de Simulação (Cyber Range) transforma teoria em prática segura com gémeos digitais efémeros, cenários MITRE ATT&CK/ATLAS e tutoria por IA local.',
+        'Levar cibersegurança às escolas via sandboxes por browser, contas pseudonimizadas, progressão por idade e formação de docentes cria resiliência digital e talento ético para o futuro.',
       ],
     },
   ],

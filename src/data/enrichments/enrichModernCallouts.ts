@@ -325,4 +325,16 @@ export const enrichModernCallouts: ChapterEnrichmentMap = {
       },
     ],
   },
+  'ai-sec-cap11': {
+    extraSubtopics: [],
+    extraCodeExamples: [],
+    callouts: [
+      {
+        variant: 'note',
+        title: 'Visão Integrada: Soberania Tecnológica + Treino Prático + Literacia Escolar',
+        content:
+          'Reutilizar a mesma infraestrutura soberana (on-premises/UE, modelos Safetensors e redes VLAN isoladas) para I&D em IA defensiva, exercícios Cyber Range e oficinas escolares seguras maximiza impacto estratégico, cumpre RGPD/EU AI Act/RJC-NIS2 e forma a próxima geração de talento ético.',
+      },
+    ],
+  },
 };

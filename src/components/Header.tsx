@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BookOpen, Menu, Moon, Search, Sun, X } from 'lucide-react';
+import { Menu, Moon, Search, Shield, Sun, X } from 'lucide-react';
 import { ModuleData, SearchResult } from '../types/knowledge';
 import { searchKnowledge } from '../utils/search';
 
@@ -86,11 +86,16 @@ export function Header({
             onClick={onGoHome}
             className="flex shrink-0 items-center gap-2.5 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600"
           >
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-blue-600">
-              <BookOpen className="h-4 w-4" aria-hidden="true" />
+            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white dark:bg-blue-600">
+              <Shield className="h-4.5 w-4.5" aria-hidden="true" />
             </span>
-            <span className="font-display text-base font-bold tracking-tight text-slate-900 whitespace-nowrap dark:text-white">
-              TECH KNOWLEDGE
+            <span className="flex flex-col leading-tight">
+              <span className="font-display text-sm font-bold tracking-tight text-slate-900 whitespace-nowrap sm:text-base dark:text-white">
+                PJ SCIENCE
+              </span>
+              <span className="hidden text-[10px] font-medium text-slate-500 whitespace-nowrap sm:block dark:text-slate-400">
+                Especialista de Polícia Científica
+              </span>
             </span>
           </button>
 
@@ -98,12 +103,12 @@ export function Header({
             <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
               /
             </span>
-            <span className="max-w-[280px] truncate font-medium text-slate-700 dark:text-slate-200">
+            <span className="max-w-[260px] truncate font-medium text-slate-700 dark:text-slate-200">
               {breadcrumbLabel
                 ? breadcrumbLabel
                 : activeModule
                 ? `${activeModule.number}. ${activeModule.shortTitle}`
-                : 'Centro de Conhecimento Técnico'}
+                : 'Dashboard'}
             </span>
           </div>
         </div>
@@ -129,7 +134,7 @@ export function Header({
                   onSearchQueryChange(e.target.value);
                   setDropdownOpen(true);
                 }}
-                placeholder="Pesquisar Kafka, Veeam, AI Security, OWASP LLM, STAR..."
+                placeholder="Pesquisar módulos, protocolos, normas, STAR..."
                 className="h-10 w-full rounded-lg border border-slate-200 bg-slate-50 pl-9 pr-16 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-600 focus:bg-white focus:outline-none dark:border-slate-800 dark:bg-slate-900 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:border-blue-500 dark:focus:bg-slate-950"
               />
               {searchQuery ? (

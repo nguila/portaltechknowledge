@@ -1,29 +1,58 @@
 import { useEffect, useRef, useState } from 'react';
+import { AdminView } from './components/AdminView';
+import { AiTutorView } from './components/AiTutorView';
 import { ChapterReaderView } from './components/ChapterReaderView';
 import { CompetenciesDiffView } from './components/CompetenciesDiffView';
 import { CompetenciesOverviewView } from './components/CompetenciesOverviewView';
 import { CompetencyReaderView } from './components/CompetencyReaderView';
+import { CurriculumTab, CurriculumView } from './components/CurriculumView';
 import { DashboardView } from './components/DashboardView';
+import { EvaluationParametersView } from './components/EvaluationParametersView';
 import { Header } from './components/Header';
+import { InterviewSimulatorView } from './components/InterviewSimulatorView';
+import { ManualsView } from './components/ManualsView';
 import { ModuleOverviewView } from './components/ModuleOverviewView';
+import { PecPrepView } from './components/PecPrepView';
+import { QuestionBankView } from './components/QuestionBankView';
+import { ScientificNewsView } from './components/ScientificNewsView';
 import { SearchView } from './components/SearchView';
 import { CompetencyNavSection, Sidebar } from './components/Sidebar';
 import { StarMethodologyView } from './components/StarMethodologyView';
+import { StatsView } from './components/StatsView';
+import { StudyPlannerView } from './components/StudyPlannerView';
+import { TechnicalEnglishView } from './components/TechnicalEnglishView';
+import { ThematicAreasView } from './components/ThematicAreasView';
+import { usePlatform } from './context/PlatformContext';
 import { MODULE_MAP } from './data';
 import { AI_CYBERSECURITY_MODULE } from './data/aiCybersecurity';
 import { COMPETENCY_MAP } from './data/competencies';
 import { ModuleTab, SearchResult } from './types/knowledge';
+import { PecTab } from './types/pec';
+import { PlatformModuleId } from './types/platform';
 
 type ViewMode =
   | { type: 'dashboard' }
+  | { type: 'thematic-areas' }
   | { type: 'module'; moduleId: string; tab?: ModuleTab }
   | { type: 'chapter'; moduleId: string; chapterId: string; subtopicId?: string }
   | { type: 'competencies-overview' }
   | { type: 'competency'; competencyId: string; sectionId?: string }
   | { type: 'competency-star' }
   | { type: 'competency-diff' }
+  | { type: 'competency-params'; sectionId?: string }
+  | { type: 'interview-simulator' }
   | { type: 'ai-cyber'; tab?: ModuleTab }
   | { type: 'ai-cyber-chapter'; chapterId: string; subtopicId?: string }
+  | { type: 'pec'; tab: PecTab }
+  | { type: 'manuals' }
+  | { type: 'qbank' }
+  | { type: 'curriculum'; tab: CurriculumTab }
+  | { type: 'technical-english' }
+  | { type: 'scientific-news' }
+  | { type: 'ai-tutor' }
+  | { type: 'statistics' }
+  | { type: 'planner' }
+  | { type: 'admin' }
   | { type: 'search'; query: string };
 
 function parseHash(): ViewMode {
@@ -31,10 +60,22 @@ function parseHash(): ViewMode {
   if (!hash) return { type: 'dashboard' };
   const [modId, subId] = hash.split('/');
 
+  if (modId === 'areas-tematicas') return { type: 'thematic-areas' };
+  if (modId === 'manuais') return { type: 'manuals' };
+  if (modId === 'banco-perguntas') return { type: 'qbank' };
+  if (modId === 'ingles-tecnico') return { type: 'technical-english' };
+  if (modId === 'atualidade') return { type: 'scientific-news' };
+  if (modId === 'tutor-ia') return { type: 'ai-tutor' };
+  if (modId === 'estatisticas') return { type: 'statistics' };
+  if (modId === 'planeamento') return { type: 'planner' };
+  if (modId === 'administracao') return { type: 'admin' };
+
   if (modId === 'competencias') {
     if (!subId) return { type: 'competencies-overview' };
+    if (subId === 'simulador') return { type: 'interview-simulator' };
     if (subId === 'metodologia-star') return { type: 'competency-star' };
     if (subId === 'diferenciacao') return { type: 'competency-diff' };
+    if (subId === 'parametros-avaliacao') return { type: 'competency-params' };
     if (COMPETENCY_MAP[subId]) {
       return { type: 'competency', competencyId: subId };
     }
@@ -51,17 +92,24 @@ function parseHash(): ViewMode {
     return { type: 'ai-cyber', tab: 'chapters' };
   }
 
+  if (modId === 'preparacao-pec') {
+    if (subId === 'banco') return { type: 'pec', tab: 'bank' };
+    if (subId === 'desenvolvimento') return { type: 'pec', tab: 'development' };
+    if (subId === 'simulador') return { type: 'pec', tab: 'simulator' };
+    return { type: 'pec', tab: 'manual' };
+  }
+
+  if (modId === 'curriculo') {
+    if (subId === 'explorador') return { type: 'curriculum', tab: 'explorer' };
+    if (subId === 'diagnostico') return { type: 'curriculum', tab: 'diagnostic' };
+    return { type: 'curriculum', tab: 'overview' };
+  }
+
   const mod = MODULE_MAP[modId];
   if (!mod) return { type: 'dashboard' };
-  if (subId === 'setup') {
-    return { type: 'module', moduleId: mod.id, tab: 'setup' };
-  }
-  if (subId === 'projects') {
-    return { type: 'module', moduleId: mod.id, tab: 'projects' };
-  }
-  if (subId === 'tools') {
-    return { type: 'module', moduleId: mod.id, tab: 'tools' };
-  }
+  if (subId === 'setup') return { type: 'module', moduleId: mod.id, tab: 'setup' };
+  if (subId === 'projects') return { type: 'module', moduleId: mod.id, tab: 'projects' };
+  if (subId === 'tools') return { type: 'module', moduleId: mod.id, tab: 'tools' };
   if (subId && mod.chapters.some((c) => c.id === subId)) {
     return { type: 'chapter', moduleId: mod.id, chapterId: subId };
   }
@@ -69,6 +117,7 @@ function parseHash(): ViewMode {
 }
 
 export default function App() {
+  const { storageError, clearStorageError } = usePlatform();
   const [view, setView] = useState<ViewMode>(() => parseHash());
   const [searchQuery, setSearchQuery] = useState('');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -95,9 +144,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const onHashChange = () => {
-      setView(parseHash());
-    };
+    const onHashChange = () => setView(parseHash());
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -110,35 +157,31 @@ export default function App() {
         ? `module:${view.moduleId}`
         : view.type === 'chapter'
         ? `chapter:${view.moduleId}:${view.chapterId}:${view.subtopicId ?? ''}`
-        : view.type === 'competencies-overview'
-        ? 'competencies-overview'
         : view.type === 'competency'
         ? `competency:${view.competencyId}:${view.sectionId ?? ''}`
-        : view.type === 'competency-star'
-        ? 'competency-star'
-        : view.type === 'competency-diff'
-        ? 'competency-diff'
-        : view.type === 'ai-cyber'
-        ? 'ai-cyber'
+        : view.type === 'competency-params'
+        ? `competency-params:${view.sectionId ?? ''}`
         : view.type === 'ai-cyber-chapter'
         ? `ai-cyber-chapter:${view.chapterId}:${view.subtopicId ?? ''}`
+        : view.type === 'pec'
+        ? `pec:${view.tab}`
+        : view.type === 'curriculum'
+        ? `curriculum:${view.tab}`
         : view.type === 'search'
         ? `search:${view.query}`
-        : 'dashboard';
+        : view.type;
 
     const scrollTargetId =
       view.type === 'chapter' || view.type === 'ai-cyber-chapter'
         ? view.subtopicId
-        : view.type === 'competency'
+        : view.type === 'competency' || view.type === 'competency-params'
         ? view.sectionId
         : undefined;
 
     if (scrollTargetId) {
       window.setTimeout(() => {
         const el = document.getElementById(scrollTargetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 60);
     } else if (routeKey !== prevRouteRef.current) {
       window.scrollTo({ top: 0, behavior: 'auto' });
@@ -149,6 +192,11 @@ export default function App() {
   const navigateDashboard = () => {
     window.location.hash = '';
     setView({ type: 'dashboard' });
+  };
+
+  const navigateThematicAreas = () => {
+    window.location.hash = '#/areas-tematicas';
+    setView({ type: 'thematic-areas' });
   };
 
   const navigateModule = (moduleId: string, tab: ModuleTab = 'chapters') => {
@@ -188,6 +236,11 @@ export default function App() {
     setView({ type: 'competency-diff' });
   };
 
+  const navigateEvaluationParameters = (sectionId?: string) => {
+    window.location.hash = '#/competencias/parametros-avaliacao';
+    setView({ type: 'competency-params', sectionId });
+  };
+
   const navigateAiCyber = (tab: ModuleTab = 'chapters') => {
     window.location.hash =
       tab === 'setup'
@@ -205,31 +258,121 @@ export default function App() {
     setView({ type: 'ai-cyber-chapter', chapterId, subtopicId });
   };
 
+  const navigatePec = (tab: PecTab = 'manual') => {
+    window.location.hash =
+      tab === 'bank'
+        ? '#/preparacao-pec/banco'
+        : tab === 'development'
+        ? '#/preparacao-pec/desenvolvimento'
+        : tab === 'simulator'
+        ? '#/preparacao-pec/simulador'
+        : '#/preparacao-pec';
+    setView({ type: 'pec', tab });
+  };
+
+  const navigateCurriculum = (tab: CurriculumTab = 'overview') => {
+    window.location.hash =
+      tab === 'explorer'
+        ? '#/curriculo/explorador'
+        : tab === 'diagnostic'
+        ? '#/curriculo/diagnostico'
+        : '#/curriculo';
+    setView({ type: 'curriculum', tab });
+  };
+
+  const navigateStatistics = () => {
+    window.location.hash = '#/estatisticas';
+    setView({ type: 'statistics' });
+  };
+
+  const navigatePlanner = () => {
+    window.location.hash = '#/planeamento';
+    setView({ type: 'planner' });
+  };
+
+  const navigateAdmin = () => {
+    window.location.hash = '#/administracao';
+    setView({ type: 'admin' });
+  };
+
+  const navigateManuals = () => {
+    window.location.hash = '#/manuais';
+    setView({ type: 'manuals' });
+  };
+
+  const navigateQuestionBank = () => {
+    window.location.hash = '#/banco-perguntas';
+    setView({ type: 'qbank' });
+  };
+
+  const navigateInterviewSimulator = () => {
+    window.location.hash = '#/competencias/simulador';
+    setView({ type: 'interview-simulator' });
+  };
+
+  const handleSelectPlatformModule = (id: PlatformModuleId) => {
+    switch (id) {
+      case 'dashboard':
+        navigateDashboard();
+        break;
+      case 'learning-path':
+        navigateCurriculum('overview');
+        break;
+      case 'thematic-areas':
+        navigateThematicAreas();
+        break;
+      case 'technical-manuals':
+        navigateManuals();
+        break;
+      case 'question-bank':
+        navigateQuestionBank();
+        break;
+      case 'pec-simulator':
+        navigatePec('simulator');
+        break;
+      case 'competency-interview':
+        navigateCompetenciesOverview();
+        break;
+      case 'technical-english':
+        window.location.hash = '#/ingles-tecnico';
+        setView({ type: 'technical-english' });
+        break;
+      case 'scientific-news':
+        window.location.hash = '#/atualidade';
+        setView({ type: 'scientific-news' });
+        break;
+      case 'ai-tutor':
+        window.location.hash = '#/tutor-ia';
+        setView({ type: 'ai-tutor' });
+        break;
+      case 'statistics':
+        navigateStatistics();
+        break;
+      case 'study-planner':
+        navigatePlanner();
+        break;
+      case 'administration':
+        navigateAdmin();
+        break;
+    }
+  };
+
   const handleSelectSearchResult = (res: SearchResult) => {
     if (res.area === 'competencies') {
-      if (res.targetType === 'competency-star') {
-        navigateStarMethodology();
-      } else if (res.targetType === 'competency-diff') {
-        navigateDifferentiation();
-      } else {
-        navigateCompetency(res.chapterId, res.subtopicId);
-      }
+      if (res.targetType === 'competency-star') navigateStarMethodology();
+      else if (res.targetType === 'competency-diff') navigateDifferentiation();
+      else if (res.targetType === 'competency-params') navigateEvaluationParameters(res.subtopicId);
+      else navigateCompetency(res.chapterId, res.subtopicId);
       return;
     }
     if (res.targetType === 'module-projects') {
-      if (res.area === 'ai-cyber') {
-        navigateAiCyber('projects');
-      } else {
-        navigateModule(res.moduleId, 'projects');
-      }
+      if (res.area === 'ai-cyber') navigateAiCyber('projects');
+      else navigateModule(res.moduleId, 'projects');
       return;
     }
     if (res.targetType === 'module-tools') {
-      if (res.area === 'ai-cyber') {
-        navigateAiCyber('tools');
-      } else {
-        navigateModule(res.moduleId, 'tools');
-      }
+      if (res.area === 'ai-cyber') navigateAiCyber('tools');
+      else navigateModule(res.moduleId, 'tools');
       return;
     }
     if (res.area === 'ai-cyber') {
@@ -267,23 +410,91 @@ export default function App() {
       ? { kind: 'star' }
       : view.type === 'competency-diff'
       ? { kind: 'diff' }
+      : view.type === 'competency-params'
+      ? { kind: 'params' }
       : null;
+
+  const activePlatformModule: PlatformModuleId =
+    view.type === 'curriculum'
+      ? 'learning-path'
+      : view.type === 'thematic-areas' || view.type === 'module' || view.type === 'chapter' || view.type === 'ai-cyber' || view.type === 'ai-cyber-chapter'
+      ? 'thematic-areas'
+      : view.type === 'manuals'
+      ? 'technical-manuals'
+      : view.type === 'qbank'
+      ? 'question-bank'
+      : view.type === 'pec'
+      ? view.tab === 'bank'
+        ? 'question-bank'
+        : view.tab === 'simulator'
+        ? 'pec-simulator'
+        : 'technical-manuals'
+      : view.type === 'competencies-overview' ||
+        view.type === 'competency' ||
+        view.type === 'competency-star' ||
+        view.type === 'competency-diff' ||
+        view.type === 'competency-params' ||
+        view.type === 'interview-simulator'
+      ? 'competency-interview'
+      : view.type === 'technical-english'
+      ? 'technical-english'
+      : view.type === 'scientific-news'
+      ? 'scientific-news'
+      : view.type === 'ai-tutor'
+      ? 'ai-tutor'
+      : view.type === 'statistics'
+      ? 'statistics'
+      : view.type === 'planner'
+      ? 'study-planner'
+      : view.type === 'admin'
+      ? 'administration'
+      : 'dashboard';
 
   const isAiCyberActive = view.type === 'ai-cyber' || view.type === 'ai-cyber-chapter';
 
   const headerBreadcrumbLabel =
-    view.type === 'competencies-overview'
-      ? 'Entrevista de Avaliação de Competências'
+    view.type === 'thematic-areas'
+      ? 'Áreas Temáticas'
+      : view.type === 'manuals'
+      ? 'Manuais Técnicos'
+      : view.type === 'qbank'
+      ? 'Banco de Perguntas'
+      : view.type === 'interview-simulator'
+      ? 'Simulador de Entrevista'
+      : view.type === 'competencies-overview'
+      ? 'Entrevista de Competências'
       : view.type === 'competency' && activeCompetency
       ? `Comp. ${activeCompetency.number} · ${activeCompetency.shortTitle}`
       : view.type === 'competency-star'
       ? 'Metodologia STAR'
       : view.type === 'competency-diff'
-      ? 'Diferenciação entre Competências'
+      ? 'Diferenciação'
+      : view.type === 'competency-params'
+      ? 'Parâmetros (a–f)'
       : view.type === 'ai-cyber'
       ? 'AI & Cibersegurança'
       : view.type === 'ai-cyber-chapter' && activeAiCyberChapter
       ? `AI & Cibersegurança · Cap. ${activeAiCyberChapter.number}`
+      : view.type === 'pec'
+      ? view.tab === 'bank'
+        ? 'Banco de Perguntas'
+        : view.tab === 'simulator'
+        ? 'Simulador PEC'
+        : 'Guia PEC'
+      : view.type === 'curriculum'
+      ? 'Percurso de Aprendizagem'
+      : view.type === 'statistics'
+      ? 'Estatísticas e Desempenho'
+      : view.type === 'planner'
+      ? 'Planeamento de Estudo'
+      : view.type === 'admin'
+      ? 'Administração'
+      : view.type === 'technical-english'
+      ? 'Inglês Técnico'
+      : view.type === 'scientific-news'
+      ? 'Atualidade Científica'
+      : view.type === 'ai-tutor'
+      ? 'Tutor IA'
       : undefined;
 
   return (
@@ -301,8 +512,25 @@ export default function App() {
         onShowAllSearchResults={handleShowAllSearchResults}
       />
 
+      {storageError && (
+        <div
+          role="alert"
+          className="flex items-center justify-between gap-3 border-b border-amber-200 bg-amber-50 px-6 py-2 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/60 dark:text-amber-200"
+        >
+          <span>{storageError}</span>
+          <button
+            type="button"
+            onClick={clearStorageError}
+            className="font-semibold underline"
+          >
+            Fechar
+          </button>
+        </div>
+      )}
+
       <div className="flex min-h-[calc(100vh-4rem)]">
         <Sidebar
+          activePlatformModule={activePlatformModule}
           activeModuleId={activeModule?.id ?? null}
           activeModuleTab={
             view.type === 'module' || view.type === 'ai-cyber'
@@ -312,8 +540,13 @@ export default function App() {
           activeChapterId={activeChapter?.id ?? activeAiCyberChapter?.id ?? null}
           activeCompetencySection={activeCompetencySection}
           activeAiCyber={isAiCyberActive}
+          activePec={view.type === 'pec'}
+          activePecTab={view.type === 'pec' ? view.tab : undefined}
+          activeCurriculum={view.type === 'curriculum'}
+          activeCurriculumTab={view.type === 'curriculum' ? view.tab : undefined}
           mobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
+          onSelectPlatformModule={handleSelectPlatformModule}
           onSelectDashboard={navigateDashboard}
           onSelectModule={navigateModule}
           onSelectChapter={navigateChapter}
@@ -321,22 +554,92 @@ export default function App() {
           onSelectCompetency={(compId) => navigateCompetency(compId)}
           onSelectStarMethodology={navigateStarMethodology}
           onSelectDifferentiation={navigateDifferentiation}
+          onSelectEvaluationParameters={() => navigateEvaluationParameters()}
           onSelectAiCyber={navigateAiCyber}
           onSelectAiCyberChapter={navigateAiCyberChapter}
+          onSelectPec={navigatePec}
+          onSelectCurriculum={navigateCurriculum}
         />
 
         <main className="min-w-0 flex-1">
           {view.type === 'dashboard' && (
             <DashboardView
               onSelectModule={navigateModule}
+              onSelectThematicAreas={navigateThematicAreas}
               onSelectCompetenciesOverview={navigateCompetenciesOverview}
               onSelectCompetency={(compId) => navigateCompetency(compId)}
               onSelectStarMethodology={navigateStarMethodology}
               onSelectDifferentiation={navigateDifferentiation}
+              onSelectEvaluationParameters={() => navigateEvaluationParameters()}
               onSelectAiCyber={navigateAiCyber}
               onSelectAiCyberChapter={(chId) => navigateAiCyberChapter(chId)}
+              onSelectPec={navigatePec}
+              onSelectCurriculum={navigateCurriculum}
+              onSelectPlanner={navigatePlanner}
+              onSelectStatistics={navigateStatistics}
             />
           )}
+
+          {view.type === 'thematic-areas' && (
+            <ThematicAreasView
+              onBackToDashboard={navigateDashboard}
+              onOpenCurriculumExplorer={() => navigateCurriculum('explorer')}
+              onOpenModule26Chapter={(chapterId) =>
+                navigateChapter('areas-tematicas-tecnicas-integradas', chapterId)
+              }
+              onSelectModule={navigateModule}
+              onSelectAiCyber={navigateAiCyber}
+            />
+          )}
+
+          {view.type === 'manuals' && (
+            <ManualsView
+              onBackToDashboard={navigateDashboard}
+              onOpenModule26Chapter={(chapterId) =>
+                navigateChapter('areas-tematicas-tecnicas-integradas', chapterId)
+              }
+              onOpenPecManual={() => navigatePec('manual')}
+              onOpenQuestionBank={() => navigateQuestionBank()}
+              onOpenSimulator={() => navigatePec('simulator')}
+            />
+          )}
+
+          {view.type === 'qbank' && (
+            <QuestionBankView
+              onBackToDashboard={navigateDashboard}
+              onOpenSimulator={() => navigatePec('simulator')}
+            />
+          )}
+
+          {view.type === 'interview-simulator' && (
+            <InterviewSimulatorView onBackToCompetencies={navigateCompetenciesOverview} />
+          )}
+
+          {view.type === 'technical-english' && (
+            <TechnicalEnglishView onBackToDashboard={navigateDashboard} />
+          )}
+
+          {view.type === 'scientific-news' && (
+            <ScientificNewsView onBackToDashboard={navigateDashboard} />
+          )}
+
+          {view.type === 'ai-tutor' && (
+            <AiTutorView onBackToDashboard={navigateDashboard} />
+          )}
+
+          {view.type === 'statistics' && (
+            <StatsView
+              onBackToDashboard={navigateDashboard}
+              onOpenSimulator={() => navigatePec('simulator')}
+              onOpenDiagnostic={() => navigateCurriculum('diagnostic')}
+            />
+          )}
+
+          {view.type === 'planner' && (
+            <StudyPlannerView onBackToDashboard={navigateDashboard} />
+          )}
+
+          {view.type === 'admin' && <AdminView onBackToDashboard={navigateDashboard} />}
 
           {view.type === 'search' && (
             <SearchView
@@ -400,6 +703,8 @@ export default function App() {
               onSelectCompetency={(compId, sectionId) => navigateCompetency(compId, sectionId)}
               onSelectStarMethodology={navigateStarMethodology}
               onSelectDifferentiation={navigateDifferentiation}
+              onSelectEvaluationParameters={() => navigateEvaluationParameters()}
+              onOpenSimulator={navigateInterviewSimulator}
             />
           )}
 
@@ -429,6 +734,41 @@ export default function App() {
               onBackToOverview={navigateCompetenciesOverview}
               onSelectCompetency={(compId) => navigateCompetency(compId)}
               onSelectStarMethodology={navigateStarMethodology}
+            />
+          )}
+
+          {view.type === 'competency-params' && (
+            <EvaluationParametersView
+              onBackToDashboard={navigateDashboard}
+              onBackToOverview={navigateCompetenciesOverview}
+              onSelectStarMethodology={navigateStarMethodology}
+              onSelectDifferentiation={navigateDifferentiation}
+            />
+          )}
+
+          {view.type === 'pec' && (
+            <PecPrepView
+              key={view.tab}
+              initialTab={view.tab}
+              onTabChange={(tab) => navigatePec(tab)}
+              onBackToDashboard={navigateDashboard}
+              onOpenModule26Chapter={(chapterId) =>
+                navigateChapter('areas-tematicas-tecnicas-integradas', chapterId)
+              }
+              onOpenCurriculum={(tab) => navigateCurriculum(tab)}
+            />
+          )}
+
+          {view.type === 'curriculum' && (
+            <CurriculumView
+              key={view.tab}
+              initialTab={view.tab}
+              onTabChange={(tab) => navigateCurriculum(tab)}
+              onBackToDashboard={navigateDashboard}
+              onOpenModule26Chapter={(chapterId) =>
+                navigateChapter('areas-tematicas-tecnicas-integradas', chapterId)
+              }
+              onOpenPec={(tab) => navigatePec(tab)}
             />
           )}
         </main>

@@ -230,6 +230,26 @@ const DIAGRAM_META: Record<DiagramId, DiagramMeta> = {
     title: 'Defesa Adversarial (Anti-Log Poisoning) & Avaliação Contínua do Agente SOC',
     caption: 'Sanitização de telemetria não confiável contra Indirect Prompt Injection, guardrail AST para Text-to-KQL e benchmark contínuo sobre Golden Incidents com tolerância zero a Falsos Negativos.',
   },
+  'sovereign-ai-cyber-lab': {
+    title: 'Arquitetura Integrada: Laboratório Soberano de IA, Cyber Range & Escolas Seguras',
+    caption: 'Infraestrutura soberana on-premises/UE (air-gap e LLMs locais) alimentando em paralelo o Centro de Simulação de Ataques (Red/Blue/Purple Team) e ambientes pedagógicos seguros para escolas.',
+  },
+  'evaluation-parameters-map': {
+    title: 'Mapa Integrado dos Parâmetros de Avaliação Psicológica & Comportamental (a–f)',
+    caption: 'Articulação entre capacidade cognitiva e de raciocínio (a–b), estilo operacional e emocional (c), perfil de personalidade e saúde relacional (d–e) e ética da responsabilidade (f).',
+  },
+  'telecom-li-tetra-arch': {
+    title: 'Arquitetura Telecom: 2G–5G (SUPI/SUCI), TETRA/SIRESP & Lawful Interception (ETSI/3GPP)',
+    caption: 'Integração entre acesso móvel comercial (5G SBA + IMS), rede de emergência PMR/TETRA (SIRESP) e plano segregado de interceção legal (ADMF, POI, MDF e interfaces HI1/HI2/HI3 -> LEMF).',
+  },
+  'rf-sdr-tscm-chain': {
+    title: 'Cadeia RF, Análise de Espetro, SDR & Verificação TSCM',
+    caption: 'Do sinal eletromagnético (antena 50 Ω, filtro pré-seletor, LNA) à amostragem I/Q (SDR/ADC) e processamento DSP (FFT/waterfall), apoiando monitorização de espetro e contravigilância (TSCM/NLJD).',
+  },
+  'gnss-mobile-positioning': {
+    title: 'Fusão de Geolocalização: GNSS (OSNMA), Redes Móveis & Cartografia (EPSG)',
+    caption: 'Combinação de trilateração multi-constelação (GPS/Galileo OSNMA), estimativas celulares (Cell-ID/TA/OTDOA/5G AoA) e reprojeção geodésica rigorosa (WGS84, PT-TM06/ETRS89, UTM/MGRS).',
+  },
 };
 
 function BoxNode({
@@ -1982,6 +2002,171 @@ function renderDiagramSvg(id: DiagramId) {
           <Arrow x1={490} y1={125} x2={538} y2={69} label="Traços" />
           <Arrow x1={635} y1={92} x2={635} y2={100} />
           <Arrow x1={635} y1={148} x2={635} y2={156} dashed />
+        </svg>
+      );
+
+    case 'sovereign-ai-cyber-lab':
+      return (
+        <svg viewBox="0 0 760 250" className="w-full h-auto" role="img" aria-label={DIAGRAM_META[id].title}>
+          <defs>
+            <marker id="tk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-500" />
+            </marker>
+          </defs>
+          <GroupBox x={16} y={14} w={224} h={222} label="1. LABORATÓRIO SOBERANO IA (UE)" />
+          <BoxNode x={30} y={44} w={196} h={46} title="Cluster GPU On-Premises" sub="vLLM / Ollama · Zero Cloud Externa" variant="primary" />
+          <BoxNode x={30} y={102} w={196} h={46} title="RAG & Threat Intel Soberano" sub="MISP · Sigma · Dados Sintéticos" variant="accent" />
+          <BoxNode x={30} y={160} w={196} h={42} title="Guardrails + Auditoria" sub="RGPD · EU AI Act · RJC/NIS2" variant="neutral" />
+
+          <GroupBox x={264} y={14} w={232} h={222} label="2. CENTRO SIMULAÇÃO (CYBER RANGE)" />
+          <BoxNode x={278} y={44} w={204} h={46} title="VLANs Air-Gapped / IaC" sub="Proxmox / K8s · Reset Automático" variant="primary" />
+          <BoxNode x={278} y={102} w={204} h={46} title="Red vs Blue / Purple Team" sub="MITRE ATT&CK · Gémeos Digitais" variant="accent" />
+          <BoxNode x={278} y={160} w={204} h={42} title="Telemetria OCSF -> SIEM" sub="Wazuh / Detection-as-Code / DFIR" variant="neutral" />
+
+          <GroupBox x={520} y={14} w={224} h={222} label="3. CIBERS. NAS ESCOLAS" />
+          <BoxNode x={534} y={44} w={196} h={46} title="Sandbox Pedagógico Seguro" sub="Zero Acesso Internet Externa" variant="primary" />
+          <BoxNode x={534} y={102} w={196} h={46} title="CTFs & Laboratórios Guiados" sub="Phishing · Deepfakes · Privacidade" variant="accent" />
+          <BoxNode x={534} y={160} w={196} h={42} title="Formação de Docentes & Ética" sub="1.º Ciclo ao Secundário / Prof." variant="muted" />
+
+          <Arrow x1={128} y1={90} x2={128} y2={100} />
+          <Arrow x1={128} y1={148} x2={128} y2={158} />
+          <Arrow x1={226} y1={125} x2={276} y2={67} label="IA Local" />
+          <Arrow x1={226} y1={125} x2={276} y2={125} label="Cenários" dashed />
+          <Arrow x1={380} y1={90} x2={380} y2={100} />
+          <Arrow x1={380} y1={148} x2={380} y2={158} />
+          <Arrow x1={482} y1={67} x2={532} y2={67} label="Templates" />
+          <Arrow x1={482} y1={125} x2={532} y2={125} label="CTFs" dashed />
+          <Arrow x1={632} y1={90} x2={632} y2={100} />
+          <Arrow x1={632} y1={148} x2={632} y2={158} />
+        </svg>
+      );
+
+    case 'evaluation-parameters-map':
+      return (
+        <svg viewBox="0 0 760 250" className="w-full h-auto" role="img" aria-label={DIAGRAM_META[id].title}>
+          <defs>
+            <marker id="tk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-500" />
+            </marker>
+          </defs>
+          <GroupBox x={16} y={14} w={224} h={222} label="COGNITIVO & RESOLUÇÃO" />
+          <BoxNode x={30} y={50} w={196} h={72} title="a) Leitura & Dados" sub="Relatórios · Tabelas · Gráficos" variant="primary" />
+          <BoxNode x={30} y={138} w={196} h={72} title="b) Informação Incompleta" sub="Premissas · Problemas Novos" variant="accent" />
+
+          <GroupBox x={264} y={14} w={232} h={222} label="PERFIL PESSOAL & EMOCIONAL" />
+          <BoxNode x={278} y={44} w={204} h={52} title="c) 16 Atributos de Trabalho" sub="Decisão · Rigor · Equilíbrio · Inovação" variant="primary" />
+          <BoxNode x={278} y={108} w={204} h={52} title="d) Personalidade & Bem-Estar" sub="Suporte Social · Assertividade · Risco" variant="accent" />
+          <BoxNode x={278} y={172} w={204} h={48} title="e) Motivação & Stress" sub="Coping · Transições de Vida" variant="neutral" />
+
+          <GroupBox x={520} y={14} w={224} h={222} label="MATURIDADE ÉTICA" />
+          <BoxNode x={534} y={64} w={196} h={74} title="f) Ética da Responsabilidade" sub="Consequências Reais · Lei · Integridade" variant="primary" />
+          <BoxNode x={534} y={154} w={196} h={56} title="Serviço Público & Confiança" sub="Accountability & Bem Comum" variant="muted" />
+
+          <Arrow x1={128} y1={122} x2={128} y2={136} dashed />
+          <Arrow x1={226} y1={86} x2={276} y2={70} label="Fundamenta" />
+          <Arrow x1={226} y1={174} x2={276} y2={134} label="Orienta" dashed />
+          <Arrow x1={380} y1={96} x2={380} y2={106} />
+          <Arrow x1={380} y1={160} x2={380} y2={170} />
+          <Arrow x1={482} y1={70} x2={532} y2={101} label="Guia" />
+          <Arrow x1={482} y1={196} x2={532} y2={182} label="Sustenta" dashed />
+          <Arrow x1={632} y1={138} x2={632} y2={152} />
+        </svg>
+      );
+
+    case 'telecom-li-tetra-arch':
+      return (
+        <svg viewBox="0 0 760 250" className="w-full h-auto" role="img" aria-label={DIAGRAM_META[id].title}>
+          <defs>
+            <marker id="tk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-500" />
+            </marker>
+          </defs>
+          <GroupBox x={16} y={14} w={236} h={222} label="REDES DE ACESSO & CORE" />
+          <BoxNode x={30} y={44} w={208} h={52} title="2G/3G/4G/5G NR & Core" sub="IMSI · SUPI/SUCI · IMEI · MSISDN" variant="primary" />
+          <BoxNode x={30} y={108} w={208} h={52} title="IMS / VoLTE / VoNR" sub="SIP/TLS · SDP · SRTP (EVS)" variant="accent" />
+          <BoxNode x={30} y={172} w={208} h={50} title="PMR / TETRA (SIRESP)" sub="TDMA 4 slots · TMO/DMO · TEA/E2EE" variant="neutral" />
+
+          <GroupBox x={282} y={14} w={218} h={222} label="MEDIAÇÃO LI (3GPP TS 33.127)" />
+          <BoxNode x={296} y={48} w={190} h={48} title="ADMF (Mandados / Audit)" sub="Gestão segregada de alvos" variant="primary" />
+          <BoxNode x={296} y={110} w={190} h={48} title="POI (AMF / SMF / UPF / IMS)" sub="Ponto de interceção auditado" variant="accent" />
+          <BoxNode x={296} y={172} w={190} h={48} title="DF / MDF (Mediação)" sub="Formatação ETSI TS 102 232" variant="neutral" />
+
+          <GroupBox x={530} y={14} w={214} h={222} label="AUTORIDADE COMPETENTE" />
+          <BoxNode x={544} y={56} w={186} h={138} title="LEMF" sub="Law Enforcement Monitoring Facility" variant="muted" />
+          <text x={637} y={150} textAnchor="middle" className="fill-slate-600 dark:fill-slate-300 text-[10px] font-mono">
+            Cadeia de Custódia · UTC
+          </text>
+          <text x={637} y={166} textAnchor="middle" className="fill-slate-500 dark:fill-slate-400 text-[10px]">
+            Ordem Judicial Válida
+          </text>
+
+          <Arrow x1={238} y1={70} x2={294} y2={126} label="Sinaliz." />
+          <Arrow x1={238} y1={134} x2={294} y2={134} />
+          <Arrow x1={391} y1={96} x2={391} y2={108} />
+          <Arrow x1={391} y1={158} x2={391} y2={170} />
+          <Arrow x1={486} y1={72} x2={542} y2={78} label="HI1" />
+          <Arrow x1={486} y1={186} x2={542} y2={126} label="HI2 (IRI)" />
+          <Arrow x1={486} y1={204} x2={542} y2={170} label="HI3 (CC)" dashed />
+        </svg>
+      );
+
+    case 'rf-sdr-tscm-chain':
+      return (
+        <svg viewBox="0 0 760 250" className="w-full h-auto" role="img" aria-label={DIAGRAM_META[id].title}>
+          <defs>
+            <marker id="tk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-500" />
+            </marker>
+          </defs>
+          <GroupBox x={16} y={14} w={728} h={134} label="CADEIA DE CAPTAÇÃO RF / SDR & DSP" />
+          <BoxNode x={30} y={48} w={118} h={74} title="Antena & Linha" sub="50 Ω · VSWR < 1.5" variant="neutral" />
+          <BoxNode x={172} y={48} w={122} h={74} title="Front-End RF" sub="Filtro BPF · LNA · ESD" variant="primary" />
+          <BoxNode x={318} y={48} w={124} h={74} title="Mixer & ADC I/Q" sub="TCXO/GPSDO · SDR" variant="accent" />
+          <BoxNode x={466} y={48} w={124} h={74} title="DSP / FFT" sub="Waterfall · FIR/IIR" variant="primary" />
+          <BoxNode x={614} y={48} w={116} h={74} title="Saída / Análise" sub="Desmod. · Baseline" variant="muted" />
+
+          <Arrow x1={148} y1={85} x2={170} y2={85} />
+          <Arrow x1={294} y1={85} x2={316} y2={85} />
+          <Arrow x1={442} y1={85} x2={464} y2={85} />
+          <Arrow x1={590} y1={85} x2={612} y2={85} />
+
+          <GroupBox x={16} y={162} w={728} h={74} label="CAMADA COMPLEMENTAR TSCM & HARDWARE" />
+          <BoxNode x={30} y={188} w={165} h={36} title="Inspeção Física & Ótica" variant="neutral" />
+          <BoxNode x={210} y={188} w={165} h={36} title="NLJD (Semicondutores)" variant="accent" />
+          <BoxNode x={390} y={188} w={165} h={36} title="Termografia IR & TDR" variant="neutral" />
+          <BoxNode x={570} y={188} w={160} h={36} title="BMS + Buck/LDO + CNC" variant="muted" />
+        </svg>
+      );
+
+    case 'gnss-mobile-positioning':
+      return (
+        <svg viewBox="0 0 760 230" className="w-full h-auto" role="img" aria-label={DIAGRAM_META[id].title}>
+          <defs>
+            <marker id="tk-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" className="fill-slate-400 dark:fill-slate-500" />
+            </marker>
+          </defs>
+          <GroupBox x={16} y={14} w={230} h={202} label="FONTES DE POSICIONAMENTO" />
+          <BoxNode x={30} y={42} w={202} h={48} title="GNSS Multi-Constelação" sub="GPS · Galileo (OSNMA) · L1+L5" variant="primary" />
+          <BoxNode x={30} y={100} w={202} h={48} title="Redes Móveis (2G–5G NR)" sub="Cell-ID · TA · OTDOA · AoA/RTT" variant="accent" />
+          <BoxNode x={30} y={158} w={202} h={46} title="Sensores & Assistência" sub="A-GNSS · Wi-Fi/BLE · IMU · AML" variant="neutral" />
+
+          <GroupBox x={282} y={14} w={204} h={202} label="MOTOR GEODÉSICO (PROJ)" />
+          <BoxNode x={296} y={54} w={176} h={64} title="Fusão & Qualidade" sub="HDOP/PDOP · Anti-Spoofing" variant="primary" />
+          <BoxNode x={296} y={132} w={176} h={64} title="Transformação Datum" sub="Geoide N · H = h - N" variant="accent" />
+
+          <GroupBox x={522} y={14} w={222} h={202} label="CARTOGRAFIA & SISTEMAS CRS" />
+          <BoxNode x={536} y={42} w={194} h={46} title="WGS84 (EPSG:4326)" sub="Lat/Lon global (GeoJSON: lon,lat)" variant="neutral" />
+          <BoxNode x={536} y={98} w={194} h={48} title="PT-TM06/ETRS89 (3763)" sub="Métrico Portugal Continental (DGT)" variant="primary" />
+          <BoxNode x={536} y={156} w={194} h={46} title="UTM 29N (32629) / MGRS" sub="Emergência · SIG / PostGIS / QGIS" variant="muted" />
+
+          <Arrow x1={232} y1={66} x2={294} y2={84} />
+          <Arrow x1={232} y1={124} x2={294} y2={92} />
+          <Arrow x1={232} y1={181} x2={294} y2={160} dashed />
+          <Arrow x1={384} y1={118} x2={384} y2={130} />
+          <Arrow x1={472} y1={146} x2={534} y2={66} />
+          <Arrow x1={472} y1={164} x2={534} y2={122} />
+          <Arrow x1={472} y1={180} x2={534} y2={178} />
         </svg>
       );
   }

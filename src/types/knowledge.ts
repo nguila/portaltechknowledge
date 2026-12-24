@@ -112,7 +112,12 @@ export type DiagramId =
   | 'mlops-lifecycle-pipeline'
   | 'mlops-feature-serving-drift'
   | 'agent-soc-multiagent-arch'
-  | 'agent-soc-security-eval';
+  | 'agent-soc-security-eval'
+  | 'sovereign-ai-cyber-lab'
+  | 'evaluation-parameters-map'
+  | 'telecom-li-tetra-arch'
+  | 'rf-sdr-tscm-chain'
+  | 'gnss-mobile-positioning';
 
 export interface ChapterContent {
   id: string;
@@ -465,6 +470,49 @@ export interface CompetencyDifferentiationData {
   synthesisPoints: string[];
 }
 
+export interface EvaluationParameterTrait {
+  name: string;
+  definition: string;
+  observableIndicator: string;
+}
+
+export interface EvaluationParameterItem {
+  id: string;
+  letter: 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
+  title: string;
+  domainLabel: string;
+  summary: string;
+  whatIsEvaluated: string[];
+  assessmentMethods: string[];
+  traits: EvaluationParameterTrait[];
+  preparationStrategies: string[];
+  cautionNote?: string;
+}
+
+export interface EvaluationParameterExercise {
+  parameterLetter: 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
+  title: string;
+  scenario: string;
+  question: string;
+  structuredApproach: string[];
+}
+
+export interface EvaluationParametersData {
+  title: string;
+  subtitle: string;
+  introduction: string[];
+  ethicalNotice: {
+    title: string;
+    paragraphs: string[];
+  };
+  parameters: EvaluationParameterItem[];
+  comparisonTable: ComparisonTable;
+  practicalExercises: EvaluationParameterExercise[];
+  bestPractices: string[];
+  pitfallsToAvoid: string[];
+  synthesisPoints: string[];
+}
+
 export interface SearchResult {
   area?: 'tech' | 'competencies' | 'ai-cyber';
   targetType?:
@@ -472,6 +520,7 @@ export interface SearchResult {
     | 'competency'
     | 'competency-star'
     | 'competency-diff'
+    | 'competency-params'
     | 'ai-chapter'
     | 'module-projects'
     | 'module-tools';

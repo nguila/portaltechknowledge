@@ -3,6 +3,7 @@ import { COMP_01_COLABORACAO } from './comp01Colaboracao';
 import { COMP_02_INOVACAO } from './comp02Inovacao';
 import { COMP_03_ANALISE_CRITICA } from './comp03AnaliseCritica';
 import { COMP_04_SEGURANCA } from './comp04Seguranca';
+import { EVALUATION_PARAMETERS } from './evaluationParameters';
 import {
   COMPETENCIES_DIFFERENTIATION,
   STAR_METHODOLOGY,
@@ -19,4 +20,4 @@ export const COMPETENCY_MAP: Record<string, CompetencyData> = Object.fromEntries
   COMPETENCIES.map((c) => [c.id, c])
 );
 
-export { STAR_METHODOLOGY, COMPETENCIES_DIFFERENTIATION };
+export { STAR_METHODOLOGY, COMPETENCIES_DIFFERENTIATION, EVALUATION_PARAMETERS };

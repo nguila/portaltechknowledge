@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Compass, Layers } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ClipboardList, Compass, Layers } from 'lucide-react';
 import { COMPETENCIES } from '../data/competencies';
 import { ModuleIcon } from './ModuleIcon';
 
@@ -7,6 +7,8 @@ interface CompetenciesOverviewViewProps {
   onSelectCompetency: (competencyId: string, sectionId?: string) => void;
   onSelectStarMethodology: () => void;
   onSelectDifferentiation: () => void;
+  onSelectEvaluationParameters: () => void;
+  onOpenSimulator?: () => void;
 }
 
 export function CompetenciesOverviewView({
@@ -14,6 +16,8 @@ export function CompetenciesOverviewView({
   onSelectCompetency,
   onSelectStarMethodology,
   onSelectDifferentiation,
+  onSelectEvaluationParameters,
+  onOpenSimulator,
 }: CompetenciesOverviewViewProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:px-8 sm:py-10">
@@ -50,7 +54,8 @@ export function CompetenciesOverviewView({
           Documentação estruturada de referência para preparação conceptual e comportamental no
           âmbito de procedimentos concursais de recrutamento da Administração Pública. Reúne a
           interpretação aprofundada das quatro competências oficiais, análise dos respetivos
-          comportamentos observáveis, metodologia STAR e quadro de diferenciação comparativa.
+          comportamentos observáveis, metodologia STAR, quadro de diferenciação comparativa e os
+          seis parâmetros de avaliação psicológica e comportamental (a–f).
         </p>
 
         <div className="mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-slate-600 tabular-nums dark:text-slate-400">
@@ -78,7 +83,29 @@ export function CompetenciesOverviewView({
             </strong>{' '}
             secções de enquadramento por competência
           </span>
+          <span className="text-slate-300 dark:text-slate-700" aria-hidden="true">
+            ·
+          </span>
+          <span>
+            <strong className="font-semibold text-slate-900 dark:text-slate-100">
+              6
+            </strong>{' '}
+            parâmetros de avaliação (a–f)
+          </span>
         </div>
+
+        {onOpenSimulator && (
+          <div className="mt-6">
+            <button
+              type="button"
+              onClick={onOpenSimulator}
+              className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-xs font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+            >
+              Abrir Simulador de Entrevista (texto, voz e feedback IA)
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </button>
+          </div>
+        )}
       </section>
 
       {/* Guias Transversais: Metodologia STAR e Diferenciação */}
@@ -86,7 +113,7 @@ export function CompetenciesOverviewView({
         <h2 className="font-display text-sm font-semibold text-slate-900 dark:text-white">
           Enquadramento Metodológico e Comparativo
         </h2>
-        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-3">
           <button
             type="button"
             onClick={onSelectStarMethodology}
@@ -139,6 +166,34 @@ export function CompetenciesOverviewView({
             </div>
             <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 group-hover:translate-x-0.5 transition-transform dark:text-blue-400">
               Consultar análise comparativa
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+            </div>
+          </button>
+
+          <button
+            type="button"
+            onClick={onSelectEvaluationParameters}
+            className="group flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 text-left transition-colors hover:border-blue-600/50 hover:bg-slate-50/40 focus-visible:outline-2 focus-visible:outline-blue-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/60 dark:hover:bg-slate-900/70"
+          >
+            <div>
+              <div className="flex items-start justify-between gap-3">
+                <span className="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400">
+                  Enquadramento · Alíneas a) a f)
+                </span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-800 group-hover:border-blue-200 group-hover:bg-blue-50 group-hover:text-blue-700 dark:border-slate-800 dark:bg-slate-800/80 dark:text-slate-200 dark:group-hover:border-blue-800 dark:group-hover:bg-blue-950 dark:group-hover:text-blue-400">
+                  <ClipboardList className="h-4 w-4" aria-hidden="true" />
+                </span>
+              </div>
+              <h3 className="mt-2 font-display text-lg font-semibold text-slate-900 group-hover:text-blue-800 dark:text-white dark:group-hover:text-blue-300">
+                Parâmetros de Avaliação (a–f)
+              </h3>
+              <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
+                Literacia quantitativa, resolução de problemas com informação incompleta, traços
+                pessoais, dimensão emocional/clínica, motivação e ética da responsabilidade.
+              </p>
+            </div>
+            <div className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 group-hover:translate-x-0.5 transition-transform dark:text-blue-400">
+              Consultar parâmetros (a–f)
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </div>
           </button>

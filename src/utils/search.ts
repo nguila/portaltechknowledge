@@ -3,6 +3,7 @@ import { AI_CYBERSECURITY_MODULE } from '../data/aiCybersecurity';
 import {
   COMPETENCIES,
   COMPETENCIES_DIFFERENTIATION,
+  EVALUATION_PARAMETERS,
   STAR_METHODOLOGY,
 } from '../data/competencies';
 import { SearchResult } from '../types/knowledge';
@@ -447,6 +448,76 @@ export function searchKnowledge(rawQuery: string, limit = 30): SearchResult[] {
           chapterId: 'diferenciacao',
           chapterNumber: 'COMP',
           chapterTitle: COMPETENCIES_DIFFERENTIATION.title,
+          excerpt: bestExcerpt,
+          matchType: 'methodology',
+        },
+      });
+    }
+  }
+
+  // Search Evaluation Parameters (a–f)
+  {
+    let score = 0;
+    let bestExcerpt = EVALUATION_PARAMETERS.subtitle;
+    let matchedSectionId: string | undefined;
+    let matchedSectionTitle: string | undefined;
+    const titleNorm = normalizeText(EVALUATION_PARAMETERS.title);
+    if (titleNorm.includes(queryNorm) || tokens.every((t) => titleNorm.includes(t))) {
+      score += 120;
+    }
+    for (const param of EVALUATION_PARAMETERS.parameters) {
+      const paramPool = [
+        param.title,
+        param.domainLabel,
+        param.summary,
+        ...param.whatIsEvaluated,
+        ...param.assessmentMethods,
+        ...param.traits.flatMap((tr) => [tr.name, tr.definition, tr.observableIndicator]),
+        ...param.preparationStrategies,
+        param.cautionNote ?? '',
+      ];
+      for (const text of paramPool) {
+        const tNorm = normalizeText(text);
+        if (tNorm.includes(queryNorm)) {
+          score += 38;
+          if (!matchedSectionId) {
+            matchedSectionId = param.id;
+            matchedSectionTitle = `${param.letter}) ${param.title}`;
+            bestExcerpt = buildExcerpt(text, queryNorm);
+          }
+        } else if (tokens.every((t) => tNorm.includes(t))) {
+          score += 18;
+          if (!matchedSectionId) {
+            matchedSectionId = param.id;
+            matchedSectionTitle = `${param.letter}) ${param.title}`;
+            bestExcerpt = buildExcerpt(text, tokens[0]);
+          }
+        }
+      }
+    }
+    for (const ex of EVALUATION_PARAMETERS.practicalExercises) {
+      const exText = `${ex.title} ${ex.scenario} ${ex.question} ${ex.structuredApproach.join(' ')}`;
+      if (normalizeText(exText).includes(queryNorm)) {
+        score += 30;
+        if (bestExcerpt === EVALUATION_PARAMETERS.subtitle) {
+          bestExcerpt = buildExcerpt(ex.scenario, queryNorm);
+        }
+      }
+    }
+    if (score > 0) {
+      scored.push({
+        score,
+        result: {
+          area: 'competencies',
+          targetType: 'competency-params',
+          moduleId: 'competencias',
+          moduleNumber: 'a–f',
+          moduleTitle: 'Entrevista de Avaliação de Competências',
+          chapterId: 'parametros-avaliacao',
+          chapterNumber: 'a–f',
+          chapterTitle: EVALUATION_PARAMETERS.title,
+          subtopicId: matchedSectionId,
+          subtopicTitle: matchedSectionTitle,
           excerpt: bestExcerpt,
           matchType: 'methodology',
         },
