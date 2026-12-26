@@ -17,36 +17,44 @@ export const AI_TOOLS_GUIDE: ModuleToolsGuide = {
       whatIsIt:
         'O ARTEX é uma plataforma autónoma e auto-hospedada de testes de penetração (*Red Teaming*) escrita em Go (com consola web Next.js embutida via `go:embed` e base de dados PostgreSQL). Ao contrário de simples wrappers de chat ou scanners estáticos de assinaturas, o ARTEX recebe um objetivo em linguagem natural e executa um ciclo fechado (*closed-loop*) orientado a eventos onde agentes planeiam, despacham *intents*, executam ferramentas reais (`nmap`, `curl`, `nuclei`, `sqlmap`, browser headless), gravam tráfego num proxy MITM e mantêm dois grafos de memória interligados por âncoras.',
       overviewParagraphs: [
-        'Lançado originalmente em código aberto em julho de 2026 (repositório inicial de `Autumn-27` / consola `artex.lol`), o ARTEX tornou-se o caso emblemático da transição para operações ofensivas com **IA Agêntica**: comprime cadeias completas de reconhecimento externo, descoberta de segredos, exploração de APIs, *container breakouts* e movimentação lateral de vários dias para menos de 3 horas, operando à velocidade de máquina.',
-        'Após alertas de urgência do FBI (IC3), Microsoft Threat Intelligence, CrowdStrike e Trellix documentando o abuso massivo em campanhas reais — com destaque para o grupo **VAPOR PANDA** contra centenas de organizações —, o repositório original foi removido do GitHub em outubro de 2026. Hoje o ecossistema divide-se entre forks comunitários auditados (como **BaaRai/ARTEX** sob licença AGPL-3.0, já na linha v0.7.1/v0.7.2+ com correções críticas de segurança), edições comerciais denominadas **ARTEX Pro** e variantes clandestinas sem travões de segurança.',
-        'Atualmente, o estudo do ARTEX tem duplo valor profissional: para equipas **Red/Purple Team** que implementam *Continuous Automated Red Teaming* (CART) ligado a inventários EASM e provas HTTP irrefutáveis, e para equipas **Blue Team / SOC** que precisam de reconhecer padrões comportamentais de agentes autónomos, validar deteções de velocidade e aplicar técnicas de *deception* como **ArtexPot**.',
+        'Lançado originalmente em código aberto em julho de 2026 (repositório inicial de `Autumn-27` / consola `artex.lol`), o ARTEX tornou-se o caso emblemático da transição para operações ofensivas com **IA Agêntica**: comprime cadeias completas de reconhecimento externo, descoberta de segredos, exploração de APIs, *container breakouts* e movimentação lateral de vários dias para **menos de 3 horas**, operando à velocidade de máquina.',
+        'Entre outubro e novembro de 2026, o **FBI (IC3 — `FLASH-20261113-001`)**, a **CISA**, o **CERT-EU** e equipas de Threat Intelligence (Microsoft, CrowdStrike, Google GTIG, Mandiant e Trellix) emitiram alertas urgentes documentando o uso massivo do ARTEX por grupos estatais e cibercriminosos — incluindo **VAPOR PANDA**, **Storm-0940** (ConnectWise / Microsoft 365) e **Onyx Sleet (Andariel)** — e mais de **1.600 consolas expostas** na Internet pública. Embora o repositório original tenha sido removido em outubro de 2026, o ecossistema proliferou via forks (`BaaRai/ARTEX` na linha `v0.7.2`→`v0.7.3`/`v0.7.4`/`v0.8`, `ScopeWeaver`, `AntiFox`, `ARTEX-Ultra`) e edições comerciais (**ARTEX Pro**).',
+        'Atualmente, o estudo do ARTEX tem duplo valor profissional: para equipas **Red/Purple Team** que implementam *Continuous Automated Red Teaming* (CART) ligado a inventários EASM e provas HTTP irrefutáveis, e para equipas **Blue Team / SOC / Polícia Científica** que precisam de reconhecer padrões comportamentais de agentes autónomos, auditar identidades cloud/Graph API e aplicar técnicas de *deception* como **ArtexPot**.',
       ],
       recentUpdates: {
-        title: 'Novas Informações, Evolução & Segurança Interna (2026)',
+        title: 'Novas Informações, Alertas Oficiais & Segurança Interna (Atualizado dez/2026)',
         subtitle:
-          'Principais acontecimentos técnicos e atualizações arquiteturais desde a divulgação inicial até às versões v0.7.2+:',
+          'Principais acontecimentos, alertas governamentais, novas CVEs e evolução técnica até dezembro de 2026:',
         items: [
           {
+            badge: 'FBI · CISA · CERT-EU · Nov 2026',
+            title: 'Alerta FLASH-20261113-001, BOD 26-04 & 1.600+ Consolas Expostas',
+            summary:
+              'Em 13 de novembro de 2026, o FBI publicou o aviso técnico **`FLASH-20261113-001`**, acompanhado de orientações da **CISA** (com atualização de regras **Sigma** e referência à **BOD 26-04**), **CERT-EU**, JPCERT/CC, CERT-In, ACN e NCSC/BACS, classificando o ARTEX como catalisador central dos *Agentic Offensive Frameworks* (AOFs).',
+            technicalDetail:
+              'Os alertas destacam que AOFs raramente dependem de novos *zero-days*, industrializando falhas conhecidas e credenciais expostas. Foram observadas mais de 1.600 consolas de gestão ARTEX expostas publicamente na Internet, além de ataques a instituições financeiras sul-coreanas com exfiltração de dados de ~67.000 indivíduos.',
+          },
+          {
             badge: 'Ecossistema · Out–Dez 2026',
-            title: 'Retirada do Repo Original, Fork BaaRai/ARTEX & ARTEX Pro',
+            title: 'Remoção do Repo Original, Forks AOF & Evolução BaaRai/ARTEX (v0.7.2→v0.8)',
             summary:
-              'Após a remoção do repositório original no GitHub em outubro de 2026 devido à proliferação maliciosa, a comunidade consolidou o fork auditado **BaaRai/ARTEX** (AGPL-3.0) em paralelo com o surgimento de ofertas comerciais (**ARTEX Pro**) e plataformas *Agentic Offensive Framework* (AOF).',
+              'Apesar da remoção do repositório original em outubro de 2026, milhares de clones originaram forks comunitários e variantes (`ScopeWeaver`, `AntiFox`, `Cairn`, `CyberStrikeAI`, `HexStrike`, `PentAGI`, `ARTEX-Ultra`) e edições comerciais (**ARTEX Pro**).',
             technicalDetail:
-              'As edições auditadas mais recentes reforçam a separação entre plano de controlo (`artex`), orquestrador (`artex-runner`) e contentores efémeros (`artex-worker`), exigindo verificação criptográfica de imagem antes de uso em laboratório.',
+              'O fork auditado **BaaRai/ARTEX** (AGPL-3.0) avançou nas versões `v0.7.2`, `v0.7.3`, `v0.7.4` e linha `v0.8`, adicionando suporte a sandboxing com **Podman rootless** e **Kubernetes**, contabilização rigorosa de orçamento de tokens e regras estritas de contenção de saída (*egress*).',
           },
           {
-            badge: 'CVE-2026-151927 · CVSS 8.7',
-            title: 'Escalamento de Privilégios via Prompt Injection & Roubo de Chave JWT',
+            badge: 'CVEs ARTEX · 2026',
+            title: 'Superfície de Ataque do Próprio Framework e Forks (Incluindo ARTEX-Ultra)',
             summary:
-              'Em versões anteriores à **0.7.1** do BaaRai/ARTEX, o executor de comandos dos agentes corria como `root` no mesmo contentor e namespace de PID do servidor principal, permitindo comprometer toda a consola através de uma resposta maliciosa do alvo.',
+              'Investigadores divulgaram múltiplas falhas críticas na própria consola, proxy e mecanismo de execução de ferramentas do ARTEX e dos seus forks.',
             technicalDetail:
-              'Um payload de *prompt injection* devolvido por um alvo capturado induzia a shell do agente a ler `/proc/<server-pid>/environ` e `/app/keys`, expondo credenciais PostgreSQL, chaves de API LLM e a chave de assinatura JWT — permitindo forjar sessões administrativas na UI.',
+              '**`CVE-2026-140422`**: bypass de autenticação em `/api/auth/init` (`0.4.0`–`<0.5.0`); **`CVE-2026-145659` (CVSS 9.8)**: bypass de *IP pinning* / SSRF no proxy (`0.6.0`–`<0.7.0`); **`CVE-2026-151911`**: injeção indireta de prompt via `WebFetch` (`<0.7.1`) permitindo execução de comandos na shell do contentor; **`CVE-2026-151927` (CVSS 8.7)**: leitura `root` de `/proc/<server-pid>/environ` e `/app/keys` (roubo de JWT/DB); **`CVE-2026-152984`**: injeção indireta de prompt com RCE no fork **ARTEX-Ultra** (até commit `e71b3b3`, contorno de `Guard.postToolUse`); **`CVE-2026-138590`/`138591`**: falhas de *symlink* e divulgação de informação no proxy de gravação e uploads.',
           },
           {
-            badge: 'Hardening v0.7.2 · Proxy & Shell',
+            badge: 'Hardening v0.7.2+ · Proxy & Shell',
             title: 'Never-Lists no artex-egress-proxy & Filtragem Estrita de argv',
             summary:
-              'Para mitigar bypasses do proxy de saída (ex.: `CVE-2026-145659`), a linha v0.7.2 introduziu bloqueios *fail-closed* de DNS e listas de exclusão obrigatórias contra redes internas e metadados cloud.',
+              'Para mitigar bypasses do proxy de saída (`CVE-2026-145659`) e evasões de shell, a linha v0.7.2+ introduziu bloqueios *fail-closed* de DNS e listas de exclusão obrigatórias contra redes internas e metadados cloud.',
             technicalDetail:
               'Bloqueia explicitamente `169.254.169.254` (IMDS cloud), endereços loopback, link-local e gateways Docker bridge; falha fechado em erros de resolução DNS ou registos dual-A ambíguos; e analisa `argv` para travar evasões com `env`, `exec`, `command` ou concatenação de strings.',
           },
@@ -54,7 +62,7 @@ export const AI_TOOLS_GUIDE: ModuleToolsGuide = {
             badge: 'Controlo · EASM & HITL',
             title: 'Seeding com ScopeSentry, Autonomy Brakes & Chat Agent',
             summary:
-              'As versões atuais integram alimentação automática do *Asset Graph* a partir de plataformas EASM externas (como *ScopeSentry*) e adicionam travões de autonomia com intervenção humana em tempo real.',
+              'As versões auditadas integram alimentação automática do *Asset Graph* a partir de plataformas EASM externas (como *ScopeSentry*) e adicionam travões de autonomia com intervenção humana em tempo real.',
             technicalDetail:
               'Operadores definem orçamentos rígidos de tokens/turnos e timeouts, podendo pausar campanhas, injetar orientações pelo *Chat Agent* integrado, reordenar *intents* na fila ou exigir aprovação manual para passos de maior risco.',
           },
@@ -69,33 +77,46 @@ export const AI_TOOLS_GUIDE: ModuleToolsGuide = {
         ],
       },
       realWorldUsage: {
-        title: 'Como o ARTEX Está a Ser Usado Hoje em Dia (Cenários Reais)',
+        title: 'Como os Ataques com ARTEX Estão a Ser Desenvolvidos & Usados (2026)',
         subtitle:
-          'A mesma capacidade de orquestração autónoma em circuito fechado é hoje aplicada tanto em validação ofensiva autorizada como em campanhas reais rastreadas por Threat Intelligence:',
+          'Da cadeia de ataque autónoma em 4 fases (Kill Chain Agêntica) às campanhas reais monitorizadas por FBI, Microsoft, CrowdStrike e Google GTIG, em contraste com o uso defensivo autorizado:',
         categories: [
           {
-            mode: 'defensive',
-            badge: 'Uso Legítimo · Red / Purple Team & AppSec',
-            title: 'Validação Contínua, CART & Engenharia de Deteção',
+            mode: 'threat',
+            badge: 'Kill Chain Agêntica · Nov–Dez 2026',
+            title: 'Como São Desenvolvidos os Ataques com ARTEX (Passo a Passo + MITRE ATT&CK)',
             description:
-              'Equipas de segurança autorizadas utilizam edições hardened (`v0.7.2+`) em ambientes segmentados ou com modelos privados locais (Ollama) para testar rapidamente superfícies expostas e medir a maturidade real do SOC.',
+              'Em vez de scripts rígidos ou malware clássico, os atacantes usam o ARTEX como **orquestrador multi-agente** (`main`, `planner` e `workers` ligados por grafo partilhado) alimentado por LLMs (OpenAI, Claude, DeepSeek). Um operador humano define apenas o escopo e o objetivo final; o resto corre de forma autónoma em menos de 3 horas:',
             scenarios: [
-              'Continuous Automated Red Teaming (CART): sincronização periódica com inventários EASM (ex.: ScopeSentry) após lançamentos de aplicações ou alterações de firewall/cloud para encontrar caminhos encadeados antes de atores maliciosos.',
-              'Reprodução sem falsos positivos em AppSec: entrega ao programador do registo exacto no Exploration Graph com o pedido/resposta HTTP capturado pelo proxy MITM (`proof_id`) para validação imediata de correção.',
-              'Ensaios Purple Team contra o SOC/SIEM: simulação controlada de reconhecimento multi-ferramenta e credential probing para validar se regras Sigma, playbooks n8n/SOAR e Agent SOC detetam a velocidade agêntica em menos de 5 minutos.',
-              'Testes privados em infraestrutura crítica/regulada: acoplamento a modelos on-premises (`qwen2.5:14b` / `deepseek` em Ollama) garantindo que códigos-fonte, tokens internos e mapas de rede nunca saem para APIs cloud externas.',
+              'Fase 1 — Reconhecimento & Cadeia de Fornecimento (`T1588.002` Tool AOF): varrimento paralelo de APIs, subdomínios, painéis legados, segredos em repositórios e integrações *multi-tenant* confiáveis (ex.: ConnectWise Cloud Backup), além de exploração quase imediata de falhas recém-divulgadas de perímetro (como a `CVE-2026-142748` / *NemesIIS* em ASP.NET/IIS, usada em paralelo para largar o RAT `v8agent` / *FleetAgent V8*).',
+              'Fase 2 — Abuso de Identidade & Spraying à Velocidade de Máquina (`T1110.003`, `T1550.001`, `T1078`): execução de *password spraying* de altíssima frequência (observado até **~2.900 tentativas/minuto**), teste sistemático de chaves roubadas e reutilização de relações de confiança/tokens **OAuth** entre ambientes cloud.',
+              'Fase 3 — Descoberta Cloud via Graph API, Adaptação Dinâmica & Evasão de EDR: já no tenant (Microsoft 365/Azure), os agentes consultam **Microsoft Graph API** para mapear permissões e dados sensíveis; avaliam erros e comandos bloqueados em tempo real para reescrever payloads sem intervenção humana; e procuram explicitamente máquinas **sem sensor EDR ativo** (ex.: CrowdStrike Falcon).',
+              'Fase 4 — Persistência, Escalamento & Exfiltração (`T1090` / C2 paralelo): autoatribuição de perfis privilegiados (*Global Administrator*), modificação de credenciais de aplicações/service principals, implantação de web shells e backdoors dedicados (como *BLOODALCHEMY*) e exfiltração automatizada — comprimindo ciclos de dias/semanas para **< 3 horas**.',
             ],
           },
           {
             mode: 'threat',
             badge: 'Ameaças Reais · Threat Intelligence (2026)',
-            title: 'Weaponização em Massa: Campanha VAPOR PANDA & Cibercrime',
+            title: 'Campanhas Documentadas: VAPOR PANDA, Storm-0940 & Setor Financeiro',
             description:
-              'Relatórios da CrowdStrike, Microsoft, FBI IC3 e Trellix confirmam que grupos estatais e afiliados de ransomware removem os *Autonomy Brakes* e correm forks modificados em paralelo para escalar intrusões.',
+              'Relatórios do FBI (`FLASH-20261113-001`), Microsoft, CrowdStrike, Google GTIG e Trellix confirmam a remoção dos *Autonomy Brakes* e o uso paralelo de forks modificados por atores estatais e criminosos:',
             scenarios: [
-              'Campanha global VAPOR PANDA (China-nexus): utilizou ARTEX integrado com modelos DeepSeek para atacar ~290 organizações em ~60 países (ministérios dos negócios estrangeiros, defesa, semicondutores e telecomunicações), comprimindo operações de dias para menos de 3 horas.',
-              'Evasão automática de EDR e pós-exploração: prompts instruíam os workers a verificar quais os endpoints sem sensor CrowdStrike Falcon ativo, executar *credential spraying* paralelo e implantar o backdoor *BLOODALCHEMY*.',
-              'Exploração de APIs, CI/CD e container breakouts: afiliados financeiros utilizam variantes comerciais (*ARTEX Pro*) e forks sem *never-lists* para varrer registos públicos, explorar pipelines expostos e pivotar rapidamente dentro de clusters mal segmentados.',
+              'VAPOR PANDA (China-nexus · CrowdStrike): utilizou ARTEX com modelos DeepSeek durante uma janela comprimida de **11 dias em outubro de 2026** para atacar **>200 a ~290 organizações** (~60 países — ministérios, defesa, semicondutores e telecomunicações), identificando anfitriões sem EDR e implantando *BLOODALCHEMY*.',
+              'Storm-0940 (Microsoft · Cadeia de Fornecimento Cloud): comprometeu identidades de cópias de segurança cloud (ConnectWise Cloud Backup) para disparar autenticações automatizadas e reconhecimento Graph API contra **mais de 2.250 tenants Microsoft 365** a jusante.',
+              'Outros grupos e cibercrime global: atividade rastreada com **Onyx Sleet (Andariel)**, *Pearl Sleet*, *Crystal Typhoon* e *Salt Typhoon*; campanhas financeiras contra bancos **sul-coreanos** (~67.000 registos pessoais exfiltrados), aplicações web no Japão, telecomunicações na Europa e infraestruturas nos EUA via forks e ofertas comerciais (*ARTEX Pro*).',
+            ],
+          },
+          {
+            mode: 'defensive',
+            badge: 'Uso Legítimo · Red / Purple Team & AppSec',
+            title: 'Validação Contínua, CART & Engenharia de Deteção',
+            description:
+              'Equipas de segurança autorizadas utilizam edições hardened (`>= v0.7.2`) em ambientes segmentados ou com modelos privados locais (Ollama) para testar rapidamente superfícies expostas e medir a maturidade real do SOC.',
+            scenarios: [
+              'Continuous Automated Red Teaming (CART): sincronização periódica com inventários EASM (ex.: ScopeSentry) após lançamentos de aplicações ou alterações de firewall/cloud para encontrar caminhos encadeados antes de atores maliciosos.',
+              'Reprodução sem falsos positivos em AppSec: entrega ao programador do registo exato no Exploration Graph com o pedido/resposta HTTP capturado pelo proxy MITM (`proof_id`) para validação imediata de correção.',
+              'Ensaios Purple Team contra o SOC/SIEM: simulação controlada de reconhecimento multi-ferramenta e credential probing para validar se regras Sigma, playbooks n8n/SOAR e Agent SOC detetam a velocidade agêntica em menos de 5 minutos.',
+              'Testes privados em infraestrutura crítica/regulada: acoplamento a modelos on-premises (`qwen2.5:14b` / `deepseek` em Ollama) garantindo que códigos-fonte, tokens internos e mapas de rede nunca saem para APIs cloud externas.',
             ],
           },
         ],
@@ -798,6 +819,16 @@ artex-runner-1 | [exploration-graph] verified finding with MITM proof_id=mitm-00
           title: 'Higiene Contínua de Segredos, APIs & EASM',
           description:
             'Ataques agênticos combinam scraping contínuo de repositórios e endpoints esquecidos. Automatize *secret scanning* pré-commit/CI, rotação de tokens e validação contínua da superfície externa (EASM).',
+        },
+        {
+          title: 'Monitorização de Graph API, OAuth & Service Principals (Anti Storm-0940)',
+          description:
+            'Audite continuamente consentimentos OAuth de terceiros, criações ou alterações anómalas de *service principals* e picos súbitos de autenticação *multi-tenant* / *password spraying* (limites dinâmicos e revogação automática de sessões).',
+        },
+        {
+          title: 'Regras Sigma CISA, Egress para LLMs & Playbooks < 3 Horas',
+          description:
+            'Implemente as regras **Sigma** para frameworks agênticos divulgadas pela CISA, vigie ligações de saída anómalas de servidores internos para APIs de LLM/C2 e ensaie playbooks SOAR capazes de conter e preservar prova volátil à velocidade de máquina (não em dias).',
         },
       ],
       localExamples: [

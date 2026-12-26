@@ -512,6 +512,22 @@ export const INSTITUTIONAL_NEWS_SOURCES: InstitutionalNewsSource[] = [
     description: 'OWASP Top 10, ASVS e documentação de referência em segurança aplicacional.',
     relatedAreas: [3, 5, 6],
   },
+  {
+    id: 'src-cert-eu',
+    name: 'CERT-EU — Cybersecurity Service for the Union Institutions',
+    category: 'Alertas & Ameaças Europeias',
+    url: 'https://cert.europa.eu',
+    description: 'Avisos técnicos, análises de campanhas APT e recomendações operacionais para instituições europeias.',
+    relatedAreas: [2, 3, 10],
+  },
+  {
+    id: 'src-fbi-ic3',
+    name: 'FBI IC3 — Internet Crime Complaint Center',
+    category: 'Investigação & Alertas FLASH',
+    url: 'https://www.ic3.gov',
+    description: 'Alertas FLASH e comunicados técnicos sobre cibercrime, ransomware e ameaças automatizadas por IA.',
+    relatedAreas: [3, 7, 9, 10],
+  },
 ];
 
 export function isValidHttpUrl(raw: string): boolean {
