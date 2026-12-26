@@ -37,6 +37,7 @@ import {
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 import { CodeBlock } from './CodeBlock';
 import { ModuleIcon } from './ModuleIcon';
+import { ModuleVisualIllustration } from './ModuleVisualIllustration';
 
 interface ModuleOverviewViewProps {
   module: ModuleData;
@@ -433,6 +434,9 @@ export function ModuleOverviewView({
           </div>
         )}
       </header>
+
+      {/* Ilustração Técnica Detalhada e Aprofundamento */}
+      <ModuleVisualIllustration module={module} />
 
       {/* Separadores de Navegação do Módulo */}
       <div

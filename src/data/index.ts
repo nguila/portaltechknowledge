@@ -45,6 +45,7 @@ import { EXTRA_LABS_01_15 } from './setup/extraLabs01_15';
 import { applySetupDetails } from './setup/setupDetailsIndex';
 import { EXTRA_TABLES_CALLOUTS } from './enrichments/enrichTables01_15';
 import { ALL_MODULE_TOOLS } from './tools';
+import { MODULE_VISUALS_BY_ID } from './visuals';
 
 const ALL_ENRICHMENTS: ChapterEnrichmentMap = {
   ...enrichM01_03,
@@ -81,6 +82,7 @@ function enrichModule(mod: ModuleData): ModuleData {
     setupGuide: applySetupDetails(mod.id, mergedSetup),
     toolsGuide: ALL_MODULE_TOOLS[mod.id] ?? mod.toolsGuide,
     modernPractice: MODERN_PRACTICE_BY_MODULE[mod.id] ?? mod.modernPractice,
+    visualShowcase: MODULE_VISUALS_BY_ID[mod.id] ?? mod.visualShowcase,
     projects: ALL_MODULE_PROJECTS[mod.id] ?? mod.projects,
     chapters: mod.chapters.map((ch) => {
       const extra = ALL_ENRICHMENTS[ch.id];

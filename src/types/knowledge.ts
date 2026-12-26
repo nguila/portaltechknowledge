@@ -347,6 +347,49 @@ export interface ModuleProject {
   bonusChallenge: string;
 }
 
+export type ModuleVisualImageKey =
+  | 'data-streaming'
+  | 'linux-k8s'
+  | 'software-apis'
+  | 'backup-dr'
+  | 'cyber-soc'
+  | 'ai-forensics';
+
+export interface ModuleVisualHotspot {
+  number: number;
+  title: string;
+  role: string;
+  explanation: string;
+  realWorldTip: string;
+  xPct: number;
+  yPct: number;
+}
+
+export interface ModuleVisualMetric {
+  label: string;
+  target: string;
+  meaning: string;
+}
+
+export interface ModuleVisualShowcase {
+  figureCode: string;
+  title: string;
+  subtitle: string;
+  imageKey: ModuleVisualImageKey;
+  isPrimaryForImage?: boolean;
+  imageAlt: string;
+  imageCaption: string;
+  detailedExplanation: string[];
+  dataFlowSummary: string;
+  hotspots: ModuleVisualHotspot[];
+  keyMetrics: ModuleVisualMetric[];
+  deepeningNotes: {
+    heading: string;
+    detail: string;
+  }[];
+  auditChecklist: string[];
+}
+
 export interface ModernPracticeSummary {
   dayToDayContext: string;
   modernTrends: string[];
@@ -359,6 +402,7 @@ export interface ModuleData extends ModuleMetadata {
   toolsGuide?: ModuleToolsGuide;
   modernPractice?: ModernPracticeSummary;
   projects?: ModuleProject[];
+  visualShowcase?: ModuleVisualShowcase;
 }
 
 export interface CompetencyBehavior {
