@@ -18,6 +18,7 @@ import {
   Layers,
   LayoutDashboard,
   Newspaper,
+  Radar,
   Settings2,
   ShieldAlert,
   Terminal,
@@ -84,6 +85,7 @@ const PLATFORM_ICON_MAP: Record<PlatformModuleCatalogItem['iconKey'], typeof Lay
   BarChart3,
   CalendarClock,
   ShieldAlert,
+  Radar,
   Settings2,
 };
 

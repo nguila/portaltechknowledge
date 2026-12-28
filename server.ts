@@ -500,6 +500,235 @@ async function startServer() {
     }
   });
 
+  // 5) Live ARTEX Global Threat Intelligence (5-min server cache + Google Search Grounding)
+  const ARTEX_CACHE_TTL_MS = 5 * 60 * 1000; // 5 minutes
+  const ARTEX_MIN_REFRESH_COOLDOWN_MS = 30 * 1000; // avoid abusive rapid clicks
+
+  interface ArtexLivePayload {
+    updatedAt: string;
+    nextRefreshAt: string;
+    sourceMode: 'live' | 'cached' | 'unconfigured' | 'error';
+    model: string;
+    summary: string;
+    highlights: Array<{
+      title: string;
+      target: string;
+      sector: string;
+      howExecuted: string;
+      dataAccessed: string;
+      dateLabel: string;
+      sourceName: string;
+    }>;
+    sources: Array<{ url: string; title: string }>;
+    notice?: string;
+    error?: string;
+  }
+
+  let artexIntelCache: { data: ArtexLivePayload; fetchedAt: number } | null = null;
+  let artexInFlight: Promise<ArtexLivePayload> | null = null;
+
+  function extractJsonBlock(text: string): Record<string, unknown> | null {
+    const trimmed = text.trim();
+    const direct = safeParseJson<Record<string, unknown>>(trimmed);
+    if (direct) return direct;
+    const fenced = trimmed.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    if (fenced?.[1]) {
+      const parsed = safeParseJson<Record<string, unknown>>(fenced[1].trim());
+      if (parsed) return parsed;
+    }
+    const firstBrace = trimmed.indexOf('{');
+    const lastBrace = trimmed.lastIndexOf('}');
+    if (firstBrace >= 0 && lastBrace > firstBrace) {
+      return safeParseJson<Record<string, unknown>>(trimmed.slice(firstBrace, lastBrace + 1));
+    }
+    return null;
+  }
+
+  async function fetchLiveArtexIntel(): Promise<ArtexLivePayload> {
+    const ai = getAiClient();
+    const now = Date.now();
+    if (!ai) {
+      return {
+        updatedAt: new Date(now).toISOString(),
+        nextRefreshAt: new Date(now + ARTEX_CACHE_TTL_MS).toISOString(),
+        sourceMode: 'unconfigured',
+        model: MODEL_NAME,
+        summary: '',
+        highlights: [],
+        sources: [],
+        notice:
+          'A atualização web em tempo real requer a variável GEMINI_API_KEY configurada no servidor. Estão a ser apresentados os dados verificados da base local.',
+      };
+    }
+
+    const todayIso = new Date(now).toISOString().slice(0, 10);
+    const prompt = [
+      `Data atual: ${todayIso}.`,
+      'Pesquisa na web as notícias, avisos governamentais e relatórios técnicos MAIS RECENTES sobre ciberataques envolvendo o framework ARTEX (Autonomous Red Team Execution / Agentic Offensive Framework).',
+      'Prioriza exclusivamente fontes credíveis: FBI IC3, CISA, CERT-EU, CNCS, Microsoft Threat Intelligence, CrowdStrike, Google Threat Intelligence Group (GTIG), Cloudflare, Akamai, BleepingComputer, SecurityAffairs, NVD/NIST, Huntress e GitHub BaaRai/ARTEX.',
+      'Regras estritas: NUNCA inventes vítimas, números, CVEs ou datas. Reporta apenas factos efetivamente encontrados nos resultados de pesquisa.',
+      'Responde em português europeu (PT-PT) exclusivamente em JSON válido com esta estrutura:',
+      `{
+  "summary": "Síntese factual em 2-4 frases sobre o estado global mais recente dos ataques ARTEX.",
+  "highlights": [
+    {
+      "title": "Título curto do incidente/alerta/atualização",
+      "target": "Organização, setor ou país alvo (se público)",
+      "sector": "Saúde | Financeiro | Governo | Cadeia de Fornecimento | Retalho | Telecom/Tech | Vulnerabilidade",
+      "howExecuted": "Como o ataque foi realizado (técnicas/CVEs/fluxo)",
+      "dataAccessed": "Que dados foram acedidos/exfiltrados ou impacto reportado (ou 'Não divulgado')",
+      "dateLabel": "Data ou mês/ano reportado",
+      "sourceName": "Nome da fonte"
+    }
+  ]
+}`,
+      'Inclui entre 4 e 8 itens mais relevantes e recentes em highlights.',
+    ].join('\n\n');
+
+    try {
+      const interaction = await ai.interactions.create({
+        model: MODEL_NAME,
+        system_instruction:
+          'És um analista sénior de Threat Intelligence a escrever em PT-PT. Baseia-te exclusivamente em resultados de pesquisa web reais e nunca fabriques factos nem vítimas.',
+        input: prompt,
+        tools: [{ type: 'google_search' }],
+        store: false,
+      });
+
+      const rawText = (interaction.output_text || '').trim();
+      const parsed = extractJsonBlock(rawText);
+
+      // Extract grounded web citation URLs from interaction steps
+      const seenUrls = new Set<string>();
+      const sources: Array<{ url: string; title: string }> = [];
+      const steps = (interaction as { steps?: Array<Record<string, unknown>> }).steps ?? [];
+      for (const step of steps) {
+        if (step.type === 'model_output' && Array.isArray(step.content)) {
+          for (const block of step.content as Array<Record<string, unknown>>) {
+            if (block.type === 'text' && Array.isArray(block.annotations)) {
+              for (const ann of block.annotations as Array<Record<string, unknown>>) {
+                if (ann.type === 'url_citation' && typeof ann.url === 'string') {
+                  try {
+                    const parsedUrl = new URL(ann.url);
+                    if (
+                      (parsedUrl.protocol === 'https:' || parsedUrl.protocol === 'http:') &&
+                      !seenUrls.has(ann.url)
+                    ) {
+                      seenUrls.add(ann.url);
+                      sources.push({
+                        url: ann.url,
+                        title:
+                          typeof ann.title === 'string' && ann.title.trim()
+                            ? ann.title.trim().slice(0, 140)
+                            : parsedUrl.hostname,
+                      });
+                    }
+                  } catch {
+                    // ignore malformed url
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      const rawHighlights = Array.isArray(parsed?.highlights) ? parsed.highlights : [];
+      const highlights = rawHighlights
+        .slice(0, 10)
+        .map((item: unknown) => {
+          if (!item || typeof item !== 'object') return null;
+          const obj = item as Record<string, unknown>;
+          const title = clampString(obj.title, 200);
+          if (!title) return null;
+          return {
+            title,
+            target: clampString(obj.target, 180) || 'Global / Não especificado',
+            sector: clampString(obj.sector, 80) || 'Geral',
+            howExecuted: clampString(obj.howExecuted, 600) || 'Sem detalhe adicional divulgado.',
+            dataAccessed: clampString(obj.dataAccessed, 500) || 'Não divulgado.',
+            dateLabel: clampString(obj.dateLabel, 60) || todayIso,
+            sourceName: clampString(obj.sourceName, 120) || 'Fontes web',
+          };
+        })
+        .filter((x): x is NonNullable<typeof x> => x !== null);
+
+      const summary =
+        clampString(parsed?.summary, 1200) ||
+        (rawText && !parsed ? rawText.slice(0, 1200) : 'Atualização concluída via pesquisa web.');
+
+      const payload: ArtexLivePayload = {
+        updatedAt: new Date(now).toISOString(),
+        nextRefreshAt: new Date(now + ARTEX_CACHE_TTL_MS).toISOString(),
+        sourceMode: 'live',
+        model: MODEL_NAME,
+        summary,
+        highlights,
+        sources: sources.slice(0, 16),
+      };
+
+      artexIntelCache = { data: payload, fetchedAt: now };
+      return payload;
+    } catch (err) {
+      const msg = err instanceof Error ? err.message.slice(0, 220) : 'Erro desconhecido';
+      console.error('[PJ SCIENCE ARTEX Intel error]', msg);
+      if (artexIntelCache) {
+        return {
+          ...artexIntelCache.data,
+          sourceMode: 'cached',
+          notice: `A pesquisa web mais recente falhou (${msg}). A mostrar última atualização válida em cache.`,
+        };
+      }
+      return {
+        updatedAt: new Date(now).toISOString(),
+        nextRefreshAt: new Date(now + ARTEX_CACHE_TTL_MS).toISOString(),
+        sourceMode: 'error',
+        model: MODEL_NAME,
+        summary: '',
+        highlights: [],
+        sources: [],
+        error: `Não foi possível consultar fontes web em tempo real: ${msg}`,
+      };
+    }
+  }
+
+  app.get('/api/artex/intel', aiRateLimiter, async (_req: Request, res: Response) => {
+    const now = Date.now();
+    if (artexIntelCache && now - artexIntelCache.fetchedAt < ARTEX_CACHE_TTL_MS) {
+      res.json({
+        ...artexIntelCache.data,
+        sourceMode: 'cached',
+      });
+      return;
+    }
+    if (!artexInFlight) {
+      artexInFlight = fetchLiveArtexIntel().finally(() => {
+        artexInFlight = null;
+      });
+    }
+    const payload = await artexInFlight;
+    res.json(payload);
+  });
+
+  app.post('/api/artex/intel/refresh', aiRateLimiter, async (_req: Request, res: Response) => {
+    const now = Date.now();
+    if (artexIntelCache && now - artexIntelCache.fetchedAt < ARTEX_MIN_REFRESH_COOLDOWN_MS) {
+      res.json({
+        ...artexIntelCache.data,
+        sourceMode: 'cached',
+        notice: 'Aguarda alguns segundos antes de forçar nova pesquisa web (intervalo mínimo de proteção: 30s).',
+      });
+      return;
+    }
+    if (!artexInFlight) {
+      artexInFlight = fetchLiveArtexIntel().finally(() => {
+        artexInFlight = null;
+      });
+    }
+    const payload = await artexInFlight;
+    res.json(payload);
+  });
+
   // Unknown API route guard
   app.use('/api', (_req: Request, res: Response) => {
     res.status(404).json({ error: 'Rota API não encontrada.' });

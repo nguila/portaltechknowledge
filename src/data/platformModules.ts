@@ -158,8 +158,20 @@ export const PLATFORM_MODULES: PlatformModuleCatalogItem[] = [
     iconKey: 'ShieldAlert',
   },
   {
-    id: 'administration',
+    id: 'artex-monitor',
     order: 14,
+    title: 'Monitor Global ARTEX (5 min)',
+    shortTitle: 'Monitor ARTEX',
+    description:
+      'Painel dedicado ao framework ARTEX com atualização automática a cada 5 minutos via pesquisa web grounded, incidentes globais, dados acedidos, CVEs e fontes credíveis.',
+    routeHash: '#/artex-live',
+    status: 'ativo',
+    phaseNote: 'Operacional (5 min · Google Search Grounding + base verificada)',
+    iconKey: 'Radar',
+  },
+  {
+    id: 'administration',
+    order: 15,
     title: 'Administração',
     shortTitle: 'Administração',
     description:

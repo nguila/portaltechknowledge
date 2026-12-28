@@ -12,6 +12,7 @@ export type PlatformModuleId =
   | 'statistics'
   | 'study-planner'
   | 'siem-lab'
+  | 'artex-monitor'
   | 'administration';
 
 export type ModuleReadinessStatus = 'ativo' | 'parcial' | 'em_preparacao';
@@ -39,6 +40,7 @@ export interface PlatformModuleCatalogItem {
     | 'BarChart3'
     | 'CalendarClock'
     | 'ShieldAlert'
+    | 'Radar'
     | 'Settings2';
 }
 

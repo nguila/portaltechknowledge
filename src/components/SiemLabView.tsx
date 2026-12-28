@@ -17,6 +17,7 @@ import {
   ShieldAlert,
   ShieldCheck,
   Terminal,
+  Wrench,
 } from 'lucide-react';
 import {
   ALERT_CASES,
@@ -43,6 +44,9 @@ import {
   WINDOWS_AUDIT_POLICY_CMD,
 } from '../data/siemLabData';
 import { CodeBlock } from './CodeBlock';
+import { SiemInstallTab } from './SiemInstallTab';
+
+type MiniSocTabId = SiemLabStepId | 'install-siems';
 
 interface SiemLabViewProps {
   onBackToDashboard: () => void;
@@ -87,7 +91,7 @@ function loadState(): PersistedLabState {
 }
 
 export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
-  const [activeStep, setActiveStep] = useState<SiemLabStepId>('setup');
+  const [activeTab, setActiveTab] = useState<MiniSocTabId>('setup');
   const [state, setState] = useState<PersistedLabState>(() => loadState());
 
   // Local UI state
@@ -108,6 +112,8 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
     }
   }, [state]);
 
+  const isInstallTab = activeTab === 'install-siems';
+  const activeStep: SiemLabStepId = isInstallTab ? 'setup' : activeTab;
   const currentIdx = SIEM_LAB_STEPS.findIndex((s) => s.id === activeStep);
   const currentMeta = SIEM_LAB_STEPS[currentIdx] ?? SIEM_LAB_STEPS[0];
   const completedCount = SIEM_LAB_STEPS.filter((s) => state.completedSteps[s.id]).length;
@@ -182,8 +188,8 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
     setEventQueryFilter('');
   };
 
-  const goStep = (id: SiemLabStepId) => {
-    setActiveStep(id);
+  const goStep = (id: MiniSocTabId) => {
+    setActiveTab(id);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -223,20 +229,31 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
             </p>
           </div>
 
-          <button
-            type="button"
-            onClick={() => toggleStepDone(activeStep)}
-            className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
-              state.completedSteps[activeStep]
-                ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
-                : 'bg-slate-900 text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500'
-            }`}
-          >
-            <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-            {state.completedSteps[activeStep]
-              ? `Passo ${currentMeta.number} concluído`
-              : `Marcar Passo ${currentMeta.number} como concluído`}
-          </button>
+          {!isInstallTab ? (
+            <button
+              type="button"
+              onClick={() => toggleStepDone(activeStep)}
+              className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition-colors ${
+                state.completedSteps[activeStep]
+                  ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                  : 'bg-slate-900 text-white hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500'
+              }`}
+            >
+              <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+              {state.completedSteps[activeStep]
+                ? `Passo ${currentMeta.number} concluído`
+                : `Marcar Passo ${currentMeta.number} como concluído`}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={() => goStep('siem')}
+              className="inline-flex shrink-0 items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 dark:bg-blue-600 dark:hover:bg-blue-500"
+            >
+              Ir para Passo 03: Enviar Logs
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          )}
         </div>
 
         {/* 4-Stage SOC Analyst Workflow strip */}
@@ -285,7 +302,7 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
         className="flex gap-1.5 overflow-x-auto rounded-xl border border-slate-200 bg-white p-1.5 dark:border-slate-800 dark:bg-slate-900"
       >
         {SIEM_LAB_STEPS.map((step) => {
-          const isActive = activeStep === step.id;
+          const isActive = activeTab === step.id;
           const isDone = Boolean(state.completedSteps[step.id]);
           return (
             <button
@@ -310,9 +327,28 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
             </button>
           );
         })}
+
+        <span className="mx-1 my-1 w-px shrink-0 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+
+        <button
+          type="button"
+          onClick={() => goStep('install-siems')}
+          aria-current={isInstallTab ? 'page' : undefined}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+            isInstallTab
+              ? 'bg-blue-700 text-white dark:bg-blue-600 dark:text-white'
+              : 'bg-blue-50 text-blue-800 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60'
+          }`}
+        >
+          <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Instalar Wazuh &amp; Splunk</span>
+        </button>
       </nav>
 
-      {/* Active Step Header */}
+      {/* Active Content */}
+      {isInstallTab ? (
+        <SiemInstallTab onGoToStep={(stepId) => goStep(stepId)} />
+      ) : (
       <div className="space-y-6">
         <div className="border-b border-slate-200 pb-4 dark:border-slate-800">
           <div className="font-mono text-xs font-semibold uppercase tracking-wide text-blue-700 tabular-nums dark:text-blue-400">
@@ -342,16 +378,16 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
 
               <div className="mt-4 overflow-x-auto">
                 <svg
-                  viewBox="0 0 820 210"
+                  viewBox="0 0 840 210"
                   role="img"
                   aria-label="Diagrama da arquitetura do laboratório Mini SOC com VM Windows, VM Linux, rede isolada Host-Only e plataforma SIEM Wazuh ou Splunk"
-                  className="mx-auto w-full min-w-[660px] max-w-4xl"
+                  className="mx-auto w-full min-w-[680px] max-w-4xl"
                 >
                   {/* Isolated network zone */}
                   <rect
                     x="10"
                     y="12"
-                    width="800"
+                    width="820"
                     height="186"
                     rx="12"
                     className="fill-slate-50 stroke-slate-300 dark:fill-slate-800/40 dark:stroke-slate-700"
@@ -368,100 +404,115 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
 
                   {/* Windows VM */}
                   <rect
-                    x="36"
+                    x="28"
                     y="54"
-                    width="205"
+                    width="196"
                     height="62"
                     rx="8"
                     className="fill-white stroke-blue-500 dark:fill-slate-900 dark:stroke-blue-400"
                     strokeWidth="1.5"
                   />
-                  <text x="52" y="78" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
+                  <text x="42" y="78" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
                     VM Windows 10/11 Eval
                   </text>
-                  <text x="52" y="96" className="fill-slate-500 text-[10px] dark:fill-slate-400">
+                  <text x="42" y="96" className="fill-slate-500 text-[9.5px] dark:fill-slate-400">
                     192.168.56.10 · Sysmon + 4625/4688/4104
                   </text>
 
                   {/* Linux VM */}
                   <rect
-                    x="36"
+                    x="28"
                     y="126"
-                    width="205"
+                    width="196"
                     height="56"
                     rx="8"
                     className="fill-white stroke-slate-400 dark:fill-slate-900 dark:stroke-slate-500"
                     strokeWidth="1.5"
                   />
-                  <text x="52" y="150" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
+                  <text x="42" y="150" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
                     VM Linux (Ubuntu 24.04)
                   </text>
-                  <text x="52" y="168" className="fill-slate-500 text-[10px] dark:fill-slate-400">
+                  <text x="42" y="168" className="fill-slate-500 text-[9.5px] dark:fill-slate-400">
                     auth.log · sudo · auditd · opcional extra
                   </text>
 
                   {/* Arrows to SIEM */}
-                  <line x1="241" y1="85" x2="322" y2="108" className="stroke-blue-600 dark:stroke-blue-400" strokeWidth="2" />
-                  <line x1="241" y1="154" x2="322" y2="128" className="stroke-slate-500 dark:stroke-slate-400" strokeWidth="2" />
-                  <polygon points="324,108 314,102 316,112" className="fill-blue-600 dark:fill-blue-400" />
-                  <polygon points="324,128 316,124 314,134" className="fill-slate-500 dark:fill-slate-400" />
-                  <text x="248" y="80" className="fill-blue-700 text-[9px] font-mono font-semibold dark:fill-blue-400">
+                  <line x1="224" y1="85" x2="298" y2="108" className="stroke-blue-600 dark:stroke-blue-400" strokeWidth="2" />
+                  <line x1="224" y1="154" x2="298" y2="128" className="stroke-slate-500 dark:stroke-slate-400" strokeWidth="2" />
+                  <polygon points="301,108 291,102 293,112" className="fill-blue-600 dark:fill-blue-400" />
+                  <polygon points="301,128 293,124 291,134" className="fill-slate-500 dark:fill-slate-400" />
+                  <text x="234" y="78" className="fill-blue-700 text-[9px] font-mono font-semibold dark:fill-blue-400">
                     Agente / UF
                   </text>
 
-                  {/* SIEM Box */}
+                  {/* SIEM Box — widened for comfortable horizontal padding */}
                   <rect
-                    x="326"
-                    y="68"
-                    width="225"
-                    height="100"
+                    x="304"
+                    y="66"
+                    width="272"
+                    height="104"
                     rx="10"
                     className="fill-slate-900 stroke-slate-900 dark:fill-blue-950 dark:stroke-blue-500"
                     strokeWidth="1.5"
                   />
-                  <text x="344" y="96" className="fill-white text-[13px] font-bold">
+                  <text x="322" y="95" className="fill-white text-[13px] font-bold">
                     SIEM (Wazuh ou Splunk)
                   </text>
-                  <text x="344" y="116" className="fill-slate-300 text-[10px]">
+                  <text x="322" y="115" className="fill-slate-300 text-[10px]">
                     192.168.56.20 · TLS / Porta 9997 ou 1514
                   </text>
-                  <text x="344" y="136" className="fill-blue-300 text-[10px] font-mono">
+                  <text x="322" y="136" className="fill-blue-300 text-[9.5px] font-mono">
                     Indexar → Pesquisar → Regras → Alertas
                   </text>
-                  <text x="344" y="154" className="fill-slate-400 text-[9.5px]">
+                  <text x="322" y="155" className="fill-slate-400 text-[9.5px]">
                     UI local: https://192.168.56.20 / :8000
                   </text>
 
                   {/* Arrow to Analyst */}
-                  <line x1="551" y1="118" x2="604" y2="118" className="stroke-emerald-600 dark:stroke-emerald-400" strokeWidth="2" />
-                  <polygon points="608,118 598,113 598,123" className="fill-emerald-600 dark:fill-emerald-400" />
+                  <line x1="576" y1="118" x2="622" y2="118" className="stroke-emerald-600 dark:stroke-emerald-400" strokeWidth="2" />
+                  <polygon points="626,118 616,113 616,123" className="fill-emerald-600 dark:fill-emerald-400" />
 
                   {/* Analyst outputs */}
                   <rect
-                    x="610"
+                    x="628"
                     y="54"
-                    width="176"
+                    width="182"
                     height="128"
                     rx="8"
                     className="fill-white stroke-emerald-500 dark:fill-slate-900 dark:stroke-emerald-400"
                     strokeWidth="1.5"
                   />
-                  <text x="626" y="79" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
+                  <text x="644" y="79" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
                     Fluxo do Analista
                   </text>
-                  <text x="626" y="102" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                  <text x="644" y="102" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
                     • Caderno de investigação
                   </text>
-                  <text x="626" y="122" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                  <text x="644" y="122" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
                     • Triagem (6 perguntas)
                   </text>
-                  <text x="626" y="142" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                  <text x="644" y="142" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
                     • Relatório de incidente
                   </text>
-                  <text x="626" y="162" className="fill-emerald-700 text-[10.5px] font-semibold dark:fill-emerald-400">
+                  <text x="644" y="162" className="fill-emerald-700 text-[10.5px] font-semibold dark:fill-emerald-400">
                     • Repositório GitHub
                   </text>
                 </svg>
+              </div>
+
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 dark:border-slate-800">
+                <p className="text-xs text-slate-600 dark:text-slate-400">
+                  Precisa de ajuda passo a passo para instalar e ligar o Wazuh ou o Splunk nas suas VMs?
+                </p>
+                <button
+                  type="button"
+                  onClick={() => goStep('install-siems')}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-blue-50 px-3.5 py-2 text-xs font-semibold text-blue-800 transition-colors hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60"
+                >
+                  <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
+                  Abrir guia de instalação Wazuh &amp; Splunk
+                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
               </div>
             </section>
 
@@ -703,7 +754,14 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
                   Escolha a sua plataforma SIEM de ingestão
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-400">
-                  Alterne entre Wazuh (open-source, gratuito sem limite de volume) e Splunk Universal Forwarder.
+                  Alterne entre Wazuh (open-source, gratuito sem limite de volume) e Splunk Universal Forwarder.{' '}
+                  <button
+                    type="button"
+                    onClick={() => goStep('install-siems')}
+                    className="font-semibold text-blue-700 underline decoration-blue-300 underline-offset-2 hover:text-blue-800 dark:text-blue-400 dark:hover:text-blue-300"
+                  >
+                    Ver guia completo de instalação →
+                  </button>
                 </p>
               </div>
               <div className="inline-flex rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
@@ -1413,6 +1471,7 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
           </button>
         </div>
       </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AdminView } from './components/AdminView';
 import { AiTutorView } from './components/AiTutorView';
+import { ArtexMonitorView } from './components/ArtexMonitorView';
 import { ChapterReaderView } from './components/ChapterReaderView';
 import { CompetenciesDiffView } from './components/CompetenciesDiffView';
 import { CompetenciesOverviewView } from './components/CompetenciesOverviewView';
@@ -54,6 +55,7 @@ type ViewMode =
   | { type: 'statistics' }
   | { type: 'planner' }
   | { type: 'siem-lab' }
+  | { type: 'artex-monitor' }
   | { type: 'admin' }
   | { type: 'search'; query: string };
 
@@ -71,6 +73,7 @@ function parseHash(): ViewMode {
   if (modId === 'estatisticas') return { type: 'statistics' };
   if (modId === 'planeamento') return { type: 'planner' };
   if (modId === 'lab-siem') return { type: 'siem-lab' };
+  if (modId === 'artex-live') return { type: 'artex-monitor' };
   if (modId === 'administracao') return { type: 'admin' };
 
   if (modId === 'competencias') {
@@ -358,6 +361,10 @@ export default function App() {
         window.location.hash = '#/lab-siem';
         setView({ type: 'siem-lab' });
         break;
+      case 'artex-monitor':
+        window.location.hash = '#/artex-live';
+        setView({ type: 'artex-monitor' });
+        break;
       case 'administration':
         navigateAdmin();
         break;
@@ -455,6 +462,8 @@ export default function App() {
       ? 'study-planner'
       : view.type === 'siem-lab'
       ? 'siem-lab'
+      : view.type === 'artex-monitor'
+      ? 'artex-monitor'
       : view.type === 'admin'
       ? 'administration'
       : 'dashboard';
@@ -498,6 +507,8 @@ export default function App() {
       ? 'Planeamento de Estudo'
       : view.type === 'siem-lab'
       ? 'Mini SOC Lab'
+      : view.type === 'artex-monitor'
+      ? 'Monitor ARTEX'
       : view.type === 'admin'
       ? 'Administração'
       : view.type === 'technical-english'
@@ -652,6 +663,10 @@ export default function App() {
 
           {view.type === 'siem-lab' && (
             <SiemLabView onBackToDashboard={navigateDashboard} />
+          )}
+
+          {view.type === 'artex-monitor' && (
+            <ArtexMonitorView onBackToDashboard={navigateDashboard} />
           )}
 
           {view.type === 'admin' && <AdminView onBackToDashboard={navigateDashboard} />}
