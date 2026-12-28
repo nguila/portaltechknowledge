@@ -146,8 +146,20 @@ export const PLATFORM_MODULES: PlatformModuleCatalogItem[] = [
     iconKey: 'CalendarClock',
   },
   {
-    id: 'administration',
+    id: 'siem-lab',
     order: 13,
+    title: 'Projeto: Mini SOC & SIEM Lab',
+    shortTitle: 'Mini SOC Lab',
+    description:
+      'Laboratório prático de 7 passos para montar um Mini Security Operations Center: Setup VM/SIEM, logs Windows/Linux, deteção, simulação segura, investigação, relatório e GitHub.',
+    routeHash: '#/lab-siem',
+    status: 'ativo',
+    phaseNote: 'Operacional (7 passos + relatório .md)',
+    iconKey: 'ShieldAlert',
+  },
+  {
+    id: 'administration',
+    order: 14,
     title: 'Administração',
     shortTitle: 'Administração',
     description:

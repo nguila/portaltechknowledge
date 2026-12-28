@@ -11,6 +11,7 @@ export type PlatformModuleId =
   | 'ai-tutor'
   | 'statistics'
   | 'study-planner'
+  | 'siem-lab'
   | 'administration';
 
 export type ModuleReadinessStatus = 'ativo' | 'parcial' | 'em_preparacao';
@@ -37,6 +38,7 @@ export interface PlatformModuleCatalogItem {
     | 'Bot'
     | 'BarChart3'
     | 'CalendarClock'
+    | 'ShieldAlert'
     | 'Settings2';
 }
 

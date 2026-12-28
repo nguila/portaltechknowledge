@@ -17,6 +17,7 @@ import { QuestionBankView } from './components/QuestionBankView';
 import { ScientificNewsView } from './components/ScientificNewsView';
 import { SearchView } from './components/SearchView';
 import { CompetencyNavSection, Sidebar } from './components/Sidebar';
+import { SiemLabView } from './components/SiemLabView';
 import { StarMethodologyView } from './components/StarMethodologyView';
 import { StatsView } from './components/StatsView';
 import { StudyPlannerView } from './components/StudyPlannerView';
@@ -52,6 +53,7 @@ type ViewMode =
   | { type: 'ai-tutor' }
   | { type: 'statistics' }
   | { type: 'planner' }
+  | { type: 'siem-lab' }
   | { type: 'admin' }
   | { type: 'search'; query: string };
 
@@ -68,6 +70,7 @@ function parseHash(): ViewMode {
   if (modId === 'tutor-ia') return { type: 'ai-tutor' };
   if (modId === 'estatisticas') return { type: 'statistics' };
   if (modId === 'planeamento') return { type: 'planner' };
+  if (modId === 'lab-siem') return { type: 'siem-lab' };
   if (modId === 'administracao') return { type: 'admin' };
 
   if (modId === 'competencias') {
@@ -351,6 +354,10 @@ export default function App() {
       case 'study-planner':
         navigatePlanner();
         break;
+      case 'siem-lab':
+        window.location.hash = '#/lab-siem';
+        setView({ type: 'siem-lab' });
+        break;
       case 'administration':
         navigateAdmin();
         break;
@@ -446,6 +453,8 @@ export default function App() {
       ? 'statistics'
       : view.type === 'planner'
       ? 'study-planner'
+      : view.type === 'siem-lab'
+      ? 'siem-lab'
       : view.type === 'admin'
       ? 'administration'
       : 'dashboard';
@@ -487,6 +496,8 @@ export default function App() {
       ? 'Estatísticas e Desempenho'
       : view.type === 'planner'
       ? 'Planeamento de Estudo'
+      : view.type === 'siem-lab'
+      ? 'Mini SOC Lab'
       : view.type === 'admin'
       ? 'Administração'
       : view.type === 'technical-english'
@@ -637,6 +648,10 @@ export default function App() {
 
           {view.type === 'planner' && (
             <StudyPlannerView onBackToDashboard={navigateDashboard} />
+          )}
+
+          {view.type === 'siem-lab' && (
+            <SiemLabView onBackToDashboard={navigateDashboard} />
           )}
 
           {view.type === 'admin' && <AdminView onBackToDashboard={navigateDashboard} />}

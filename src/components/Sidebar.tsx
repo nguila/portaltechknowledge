@@ -19,6 +19,7 @@ import {
   LayoutDashboard,
   Newspaper,
   Settings2,
+  ShieldAlert,
   Terminal,
   Wrench,
   X,
@@ -82,6 +83,7 @@ const PLATFORM_ICON_MAP: Record<PlatformModuleCatalogItem['iconKey'], typeof Lay
   Bot,
   BarChart3,
   CalendarClock,
+  ShieldAlert,
   Settings2,
 };
 
@@ -166,7 +168,7 @@ export function Sidebar({
       >
         {/* 13 Core PJ SCIENCE Navigation Modules */}
         <div className="mb-2 px-3 text-[11px] font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">
-          Plataforma · 13 Módulos
+          Plataforma · {PLATFORM_MODULES.length} Módulos
         </div>
 
         <ul className="space-y-0.5">

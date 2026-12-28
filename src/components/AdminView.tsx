@@ -433,7 +433,9 @@ export function AdminView({ onBackToDashboard }: AdminViewProps) {
           </div>
 
           <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-            <h2 className="font-display text-base font-bold">Estado dos 13 Módulos PJ SCIENCE</h2>
+            <h2 className="font-display text-base font-bold">
+              Estado dos {PLATFORM_MODULES.length} Módulos PJ SCIENCE
+            </h2>
             <div className="mt-3 divide-y divide-slate-200 text-xs dark:divide-slate-800">
               {PLATFORM_MODULES.map((m) => (
                 <div key={m.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
