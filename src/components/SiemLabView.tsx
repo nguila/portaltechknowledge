@@ -31,15 +31,19 @@ import {
   GITHUB_REPO_TREE,
   IncidentReportData,
   INVESTIGATION_QUESTIONS,
+  LAB_COMPONENTS_LAB2,
   LAB_COMPONENTS_STEP1,
   LAB_HARDWARE_PROFILES,
+  LAB_HARDWARE_PROFILES_LINUX,
   SAFE_SIMULATION_SCENARIOS,
   SECURITY_EVENTS_CATALOG,
   SETUP_COMMANDS,
+  SETUP_COMMANDS_LAB2,
   SIEM_CONFIGS,
   SIEM_LAB_STEPS,
   SiemLabStepId,
   STEP1_CHECKLIST,
+  STEP1_CHECKLIST_LAB2,
   USEFUL_DASHBOARD_PANELS,
   WINDOWS_AUDIT_POLICY_CMD,
 } from '../data/siemLabData';
@@ -56,7 +60,9 @@ const STORAGE_KEY = 'pj-science-mini-soc-lab-v1';
 
 interface PersistedLabState {
   completedSteps: Partial<Record<SiemLabStepId, boolean>>;
+  setupLabMode: 'lab1' | 'lab2';
   step1Checks: Record<number, boolean>;
+  step1Lab2Checks: Record<number, boolean>;
   githubChecks: Record<number, boolean>;
   simDone: Record<string, boolean>;
   investigationAnswers: Record<string, Record<string, string>>;
@@ -65,7 +71,9 @@ interface PersistedLabState {
 
 const DEFAULT_STATE: PersistedLabState = {
   completedSteps: {},
+  setupLabMode: 'lab1',
   step1Checks: {},
+  step1Lab2Checks: {},
   githubChecks: {},
   simDone: {},
   investigationAnswers: {},
@@ -79,7 +87,9 @@ function loadState(): PersistedLabState {
     const parsed = JSON.parse(raw) as Partial<PersistedLabState>;
     return {
       completedSteps: parsed.completedSteps ?? {},
+      setupLabMode: parsed.setupLabMode === 'lab2' ? 'lab2' : 'lab1',
       step1Checks: parsed.step1Checks ?? {},
+      step1Lab2Checks: parsed.step1Lab2Checks ?? {},
       githubChecks: parsed.githubChecks ?? {},
       simDone: parsed.simDone ?? {},
       investigationAnswers: parsed.investigationAnswers ?? {},
@@ -363,141 +373,301 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
         </div>
 
         {/* ============== STEP 1: SETUP LAB ============== */}
-        {activeStep === 'setup' && (
+        {activeStep === 'setup' && (() => {
+          const isLab2 = state.setupLabMode === 'lab2';
+          const activeHardware = isLab2 ? LAB_HARDWARE_PROFILES_LINUX : LAB_HARDWARE_PROFILES;
+          const activeComponents = isLab2 ? LAB_COMPONENTS_LAB2 : LAB_COMPONENTS_STEP1;
+          const activeChecklist = isLab2 ? STEP1_CHECKLIST_LAB2 : STEP1_CHECKLIST;
+          const activeChecks = isLab2 ? state.step1Lab2Checks : state.step1Checks;
+
+          return (
           <div className="space-y-6">
-            {/* Clean Inline SVG Topology Diagram */}
+            {/* Clean Inline SVG Topology Diagram with Setup Lab 1 / Lab 2 Switcher */}
             <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                  Topologia Isolada do Mini SOC (Comece Pequeno)
-                </h3>
-                <span className="font-mono text-xs text-slate-500 dark:text-slate-400">
-                  Rede Host-Only: 192.168.56.0/24
-                </span>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
+                    {isLab2
+                      ? 'Topologia Isolada — Setup Lab 2 (Linux + Linux SIEM)'
+                      : 'Topologia Isolada — Setup Lab 1 (Windows + Linux SIEM)'}
+                  </h3>
+                  <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-400">
+                    {isLab2
+                      ? 'Opção 2 (alternativa leve): 1 VM Linux Endpoint dedicada + 1 VM Linux SIEM separada na rede Host-Only 192.168.56.0/24.'
+                      : 'Opção 1 (padrão recomendado): VM Windows 10/11 Eval (+ Linux opcional) a enviar eventos para o SIEM em 192.168.56.0/24.'}
+                  </p>
+                </div>
+
+                <div
+                  className="inline-flex shrink-0 rounded-lg bg-slate-100 p-1 dark:bg-slate-800"
+                  role="tablist"
+                  aria-label="Escolher opção de topologia do Mini SOC"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={!isLab2}
+                    onClick={() => setState((prev) => ({ ...prev, setupLabMode: 'lab1' }))}
+                    className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      !isLab2
+                        ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    }`}
+                  >
+                    Setup Lab 1 (Win + Linux)
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={isLab2}
+                    onClick={() => setState((prev) => ({ ...prev, setupLabMode: 'lab2' }))}
+                    className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${
+                      isLab2
+                        ? 'bg-white text-slate-900 shadow-sm dark:bg-slate-900 dark:text-white'
+                        : 'text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white'
+                    }`}
+                  >
+                    Setup Lab 2 (Linux + Linux)
+                  </button>
+                </div>
               </div>
 
               <div className="mt-4 overflow-x-auto">
-                <svg
-                  viewBox="0 0 840 210"
-                  role="img"
-                  aria-label="Diagrama da arquitetura do laboratório Mini SOC com VM Windows, VM Linux, rede isolada Host-Only e plataforma SIEM Wazuh ou Splunk"
-                  className="mx-auto w-full min-w-[680px] max-w-4xl"
-                >
-                  {/* Isolated network zone */}
-                  <rect
-                    x="10"
-                    y="12"
-                    width="820"
-                    height="186"
-                    rx="12"
-                    className="fill-slate-50 stroke-slate-300 dark:fill-slate-800/40 dark:stroke-slate-700"
-                    strokeDasharray="6 4"
-                    strokeWidth="1.5"
-                  />
-                  <text
-                    x="26"
-                    y="34"
-                    className="fill-slate-500 text-[11px] font-semibold dark:fill-slate-400"
+                {!isLab2 ? (
+                  <svg
+                    viewBox="0 0 840 210"
+                    role="img"
+                    aria-label="Diagrama Setup Lab 1 com VM Windows, VM Linux opcional, rede isolada Host-Only e plataforma SIEM Wazuh ou Splunk"
+                    className="mx-auto w-full min-w-[680px] max-w-4xl"
                   >
-                    REDE ISOLADA HOST-ONLY · 192.168.56.0/24 (SEM BRIDGE PARA REDE PESSOAL)
-                  </text>
+                    {/* Isolated network zone */}
+                    <rect
+                      x="10"
+                      y="12"
+                      width="820"
+                      height="186"
+                      rx="12"
+                      className="fill-slate-50 stroke-slate-300 dark:fill-slate-800/40 dark:stroke-slate-700"
+                      strokeDasharray="6 4"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x="26"
+                      y="34"
+                      className="fill-slate-500 text-[11px] font-semibold dark:fill-slate-400"
+                    >
+                      SETUP LAB 1 · REDE ISOLADA HOST-ONLY · 192.168.56.0/24 (SEM BRIDGE PARA REDE PESSOAL)
+                    </text>
 
-                  {/* Windows VM */}
-                  <rect
-                    x="28"
-                    y="54"
-                    width="196"
-                    height="62"
-                    rx="8"
-                    className="fill-white stroke-blue-500 dark:fill-slate-900 dark:stroke-blue-400"
-                    strokeWidth="1.5"
-                  />
-                  <text x="42" y="78" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
-                    VM Windows 10/11 Eval
-                  </text>
-                  <text x="42" y="96" className="fill-slate-500 text-[9.5px] dark:fill-slate-400">
-                    192.168.56.10 · Sysmon + 4625/4688/4104
-                  </text>
+                    {/* Windows VM */}
+                    <rect
+                      x="28"
+                      y="54"
+                      width="196"
+                      height="62"
+                      rx="8"
+                      className="fill-white stroke-blue-500 dark:fill-slate-900 dark:stroke-blue-400"
+                      strokeWidth="1.5"
+                    />
+                    <text x="42" y="78" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
+                      VM Windows 10/11 Eval
+                    </text>
+                    <text x="42" y="96" className="fill-slate-500 text-[9.5px] dark:fill-slate-400">
+                      192.168.56.10 · Sysmon + 4625/4688/4104
+                    </text>
 
-                  {/* Linux VM */}
-                  <rect
-                    x="28"
-                    y="126"
-                    width="196"
-                    height="56"
-                    rx="8"
-                    className="fill-white stroke-slate-400 dark:fill-slate-900 dark:stroke-slate-500"
-                    strokeWidth="1.5"
-                  />
-                  <text x="42" y="150" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
-                    VM Linux (Ubuntu 24.04)
-                  </text>
-                  <text x="42" y="168" className="fill-slate-500 text-[9.5px] dark:fill-slate-400">
-                    auth.log · sudo · auditd · opcional extra
-                  </text>
+                    {/* Linux VM */}
+                    <rect
+                      x="28"
+                      y="126"
+                      width="196"
+                      height="56"
+                      rx="8"
+                      className="fill-white stroke-slate-400 dark:fill-slate-900 dark:stroke-slate-500"
+                      strokeWidth="1.5"
+                    />
+                    <text x="42" y="150" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
+                      VM Linux (Ubuntu 24.04)
+                    </text>
+                    <text x="42" y="168" className="fill-slate-500 text-[9.5px] dark:fill-slate-400">
+                      auth.log · sudo · auditd · opcional extra
+                    </text>
 
-                  {/* Arrows to SIEM */}
-                  <line x1="224" y1="85" x2="298" y2="108" className="stroke-blue-600 dark:stroke-blue-400" strokeWidth="2" />
-                  <line x1="224" y1="154" x2="298" y2="128" className="stroke-slate-500 dark:stroke-slate-400" strokeWidth="2" />
-                  <polygon points="301,108 291,102 293,112" className="fill-blue-600 dark:fill-blue-400" />
-                  <polygon points="301,128 293,124 291,134" className="fill-slate-500 dark:fill-slate-400" />
-                  <text x="234" y="78" className="fill-blue-700 text-[9px] font-mono font-semibold dark:fill-blue-400">
-                    Agente / UF
-                  </text>
+                    {/* Arrows to SIEM */}
+                    <line x1="224" y1="85" x2="298" y2="108" className="stroke-blue-600 dark:stroke-blue-400" strokeWidth="2" />
+                    <line x1="224" y1="154" x2="298" y2="128" className="stroke-slate-500 dark:stroke-slate-400" strokeWidth="2" />
+                    <polygon points="301,108 291,102 293,112" className="fill-blue-600 dark:fill-blue-400" />
+                    <polygon points="301,128 293,124 291,134" className="fill-slate-500 dark:fill-slate-400" />
+                    <text x="234" y="78" className="fill-blue-700 text-[9px] font-mono font-semibold dark:fill-blue-400">
+                      Agente / UF
+                    </text>
 
-                  {/* SIEM Box — widened for comfortable horizontal padding */}
-                  <rect
-                    x="304"
-                    y="66"
-                    width="272"
-                    height="104"
-                    rx="10"
-                    className="fill-slate-900 stroke-slate-900 dark:fill-blue-950 dark:stroke-blue-500"
-                    strokeWidth="1.5"
-                  />
-                  <text x="322" y="95" className="fill-white text-[13px] font-bold">
-                    SIEM (Wazuh ou Splunk)
-                  </text>
-                  <text x="322" y="115" className="fill-slate-300 text-[10px]">
-                    192.168.56.20 · TLS / Porta 9997 ou 1514
-                  </text>
-                  <text x="322" y="136" className="fill-blue-300 text-[9.5px] font-mono">
-                    Indexar → Pesquisar → Regras → Alertas
-                  </text>
-                  <text x="322" y="155" className="fill-slate-400 text-[9.5px]">
-                    UI local: https://192.168.56.20 / :8000
-                  </text>
+                    {/* SIEM Box */}
+                    <rect
+                      x="304"
+                      y="66"
+                      width="272"
+                      height="104"
+                      rx="10"
+                      className="fill-slate-900 stroke-slate-900 dark:fill-blue-950 dark:stroke-blue-500"
+                      strokeWidth="1.5"
+                    />
+                    <text x="322" y="95" className="fill-white text-[13px] font-bold">
+                      SIEM (Wazuh ou Splunk)
+                    </text>
+                    <text x="322" y="115" className="fill-slate-300 text-[10px]">
+                      192.168.56.20 · TLS / Porta 9997 ou 1514
+                    </text>
+                    <text x="322" y="136" className="fill-blue-300 text-[9.5px] font-mono">
+                      Indexar → Pesquisar → Regras → Alertas
+                    </text>
+                    <text x="322" y="155" className="fill-slate-400 text-[9.5px]">
+                      UI local: https://192.168.56.20 / :8000
+                    </text>
 
-                  {/* Arrow to Analyst */}
-                  <line x1="576" y1="118" x2="622" y2="118" className="stroke-emerald-600 dark:stroke-emerald-400" strokeWidth="2" />
-                  <polygon points="626,118 616,113 616,123" className="fill-emerald-600 dark:fill-emerald-400" />
+                    {/* Arrow to Analyst */}
+                    <line x1="576" y1="118" x2="622" y2="118" className="stroke-emerald-600 dark:stroke-emerald-400" strokeWidth="2" />
+                    <polygon points="626,118 616,113 616,123" className="fill-emerald-600 dark:fill-emerald-400" />
 
-                  {/* Analyst outputs */}
-                  <rect
-                    x="628"
-                    y="54"
-                    width="182"
-                    height="128"
-                    rx="8"
-                    className="fill-white stroke-emerald-500 dark:fill-slate-900 dark:stroke-emerald-400"
-                    strokeWidth="1.5"
-                  />
-                  <text x="644" y="79" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
-                    Fluxo do Analista
-                  </text>
-                  <text x="644" y="102" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
-                    • Caderno de investigação
-                  </text>
-                  <text x="644" y="122" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
-                    • Triagem (6 perguntas)
-                  </text>
-                  <text x="644" y="142" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
-                    • Relatório de incidente
-                  </text>
-                  <text x="644" y="162" className="fill-emerald-700 text-[10.5px] font-semibold dark:fill-emerald-400">
-                    • Repositório GitHub
-                  </text>
-                </svg>
+                    {/* Analyst outputs */}
+                    <rect
+                      x="628"
+                      y="54"
+                      width="182"
+                      height="128"
+                      rx="8"
+                      className="fill-white stroke-emerald-500 dark:fill-slate-900 dark:stroke-emerald-400"
+                      strokeWidth="1.5"
+                    />
+                    <text x="644" y="79" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
+                      Fluxo do Analista
+                    </text>
+                    <text x="644" y="102" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                      • Caderno de investigação
+                    </text>
+                    <text x="644" y="122" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                      • Triagem (6 perguntas)
+                    </text>
+                    <text x="644" y="142" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                      • Relatório de incidente
+                    </text>
+                    <text x="644" y="162" className="fill-emerald-700 text-[10.5px] font-semibold dark:fill-emerald-400">
+                      • Repositório GitHub
+                    </text>
+                  </svg>
+                ) : (
+                  <svg
+                    viewBox="0 0 840 210"
+                    role="img"
+                    aria-label="Diagrama Setup Lab 2 com 1 VM Linux Endpoint e 1 VM Linux SIEM dedicada em rede isolada Host-Only 192.168.56.0/24"
+                    className="mx-auto w-full min-w-[680px] max-w-4xl"
+                  >
+                    {/* Isolated network zone */}
+                    <rect
+                      x="10"
+                      y="12"
+                      width="820"
+                      height="186"
+                      rx="12"
+                      className="fill-slate-50 stroke-slate-300 dark:fill-slate-800/40 dark:stroke-slate-700"
+                      strokeDasharray="6 4"
+                      strokeWidth="1.5"
+                    />
+                    <text
+                      x="26"
+                      y="34"
+                      className="fill-slate-500 text-[11px] font-semibold dark:fill-slate-400"
+                    >
+                      SETUP LAB 2 · REDE ISOLADA HOST-ONLY · 192.168.56.0/24 (SEM BRIDGE PARA REDE PESSOAL)
+                    </text>
+
+                    {/* VM Linux 1 - Endpoint */}
+                    <rect
+                      x="28"
+                      y="66"
+                      width="196"
+                      height="104"
+                      rx="8"
+                      className="fill-white stroke-blue-500 dark:fill-slate-900 dark:stroke-blue-400"
+                      strokeWidth="1.5"
+                    />
+                    <text x="42" y="92" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
+                      VM Linux 1 (Endpoint)
+                    </text>
+                    <text x="42" y="111" className="fill-blue-700 text-[9.5px] font-mono font-semibold dark:fill-blue-400">
+                      192.168.56.15 · Ubuntu 24.04
+                    </text>
+                    <text x="42" y="131" className="fill-slate-600 text-[9.5px] dark:fill-slate-300">
+                      SSH · auth.log · sudo · cron
+                    </text>
+                    <text x="42" y="148" className="fill-slate-500 text-[9.5px] dark:fill-slate-400">
+                      auditd (/etc/passwd, execve)
+                    </text>
+
+                    {/* Single clean arrow from Linux Endpoint to Linux SIEM */}
+                    <line x1="224" y1="118" x2="298" y2="118" className="stroke-blue-600 dark:stroke-blue-400" strokeWidth="2" />
+                    <polygon points="301,118 291,113 291,123" className="fill-blue-600 dark:fill-blue-400" />
+                    <text x="261" y="106" textAnchor="middle" className="fill-blue-700 text-[9px] font-mono font-semibold dark:fill-blue-400">
+                      Agente / UF
+                    </text>
+                    <text x="261" y="134" textAnchor="middle" className="fill-slate-500 text-[8.5px] font-mono dark:fill-slate-400">
+                      1514 / 9997
+                    </text>
+
+                    {/* VM Linux 2 - Dedicated SIEM Box */}
+                    <rect
+                      x="304"
+                      y="66"
+                      width="272"
+                      height="104"
+                      rx="10"
+                      className="fill-slate-900 stroke-slate-900 dark:fill-blue-950 dark:stroke-blue-500"
+                      strokeWidth="1.5"
+                    />
+                    <text x="322" y="95" className="fill-white text-[13px] font-bold">
+                      VM Linux 2 (SIEM Dedicado)
+                    </text>
+                    <text x="322" y="115" className="fill-slate-300 text-[10px]">
+                      192.168.56.20 · Wazuh 4.x ou Splunk
+                    </text>
+                    <text x="322" y="136" className="fill-blue-300 text-[9.5px] font-mono">
+                      Indexar → Pesquisar → Regras → Alertas
+                    </text>
+                    <text x="322" y="155" className="fill-slate-400 text-[9.5px]">
+                      UFW: aceita ingestão apenas de .15
+                    </text>
+
+                    {/* Arrow to Analyst */}
+                    <line x1="576" y1="118" x2="622" y2="118" className="stroke-emerald-600 dark:stroke-emerald-400" strokeWidth="2" />
+                    <polygon points="626,118 616,113 616,123" className="fill-emerald-600 dark:fill-emerald-400" />
+
+                    {/* Analyst outputs */}
+                    <rect
+                      x="628"
+                      y="54"
+                      width="182"
+                      height="128"
+                      rx="8"
+                      className="fill-white stroke-emerald-500 dark:fill-slate-900 dark:stroke-emerald-400"
+                      strokeWidth="1.5"
+                    />
+                    <text x="644" y="79" className="fill-slate-900 text-[12px] font-bold dark:fill-white">
+                      Fluxo do Analista
+                    </text>
+                    <text x="644" y="102" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                      • Caderno de investigação
+                    </text>
+                    <text x="644" y="122" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                      • Triagem (6 perguntas)
+                    </text>
+                    <text x="644" y="142" className="fill-slate-600 text-[10.5px] dark:fill-slate-300">
+                      • Relatório de incidente
+                    </text>
+                    <text x="644" y="162" className="fill-emerald-700 text-[10.5px] font-semibold dark:fill-emerald-400">
+                      • Repositório GitHub
+                    </text>
+                  </svg>
+                )}
               </div>
 
               <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5 dark:border-slate-800">
@@ -518,7 +688,7 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
 
             {/* Hardware profiles */}
             <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
-              {LAB_HARDWARE_PROFILES.map((prof) => (
+              {activeHardware.map((prof) => (
                 <div
                   key={prof.name}
                   className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
@@ -555,7 +725,9 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
             <section className="overflow-hidden rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
               <div className="border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
                 <h3 className="font-display text-base font-bold text-slate-900 dark:text-white">
-                  Inventário Mínimo do Laboratório
+                  {isLab2
+                    ? 'Inventário Mínimo — Setup Lab 2 (Linux + Linux SIEM)'
+                    : 'Inventário Mínimo — Setup Lab 1 (Windows + Linux SIEM)'}
                 </h3>
               </div>
               <div className="overflow-x-auto">
@@ -569,7 +741,7 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                    {LAB_COMPONENTS_STEP1.map((row) => (
+                    {activeComponents.map((row) => (
                       <tr key={row.component} className="align-top">
                         <td className="px-4 py-3 font-semibold text-slate-900 dark:text-white">
                           {row.component}
@@ -587,59 +759,109 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
             </section>
 
             {/* Commands */}
-            <div className="space-y-4">
-              <CodeBlock
-                title="1. Rede Isolada Host-Only (VirtualBox)"
-                language="bash"
-                code={SETUP_COMMANDS.virtualboxNet}
-                explanation="Garante que o tráfego de simulação nunca sai para a tua rede doméstica ou corporativa."
-              />
-              <CodeBlock
-                title="2. Instalar Sysmon na VM Windows (PowerShell Admin)"
-                language="powershell"
-                code={SETUP_COMMANDS.sysmonInstall}
-                explanation="Adiciona visibilidade de hashes SHA256, árvore de processos (ParentImage) e ligações de rede."
-              />
-              <CodeBlock
-                title="3. Ativar auditd na VM Linux (Ubuntu Server)"
-                language="bash"
-                code={SETUP_COMMANDS.linuxAuditSetup}
-                explanation="Regista alterações em /etc/passwd, /etc/shadow, sudoers e execuções de utilizadores."
-              />
-              <CodeBlock
-                title="4. Template do Caderno de Investigação (caderno-lab.md)"
-                language="text"
-                code={SETUP_COMMANDS.notebookTemplate}
-                explanation="Cria o hábito profissional de documentar snapshots, timestamps UTC e hipóteses."
-              />
-            </div>
+            {!isLab2 ? (
+              <div className="space-y-4">
+                <CodeBlock
+                  title="1. Rede Isolada Host-Only (VirtualBox)"
+                  language="bash"
+                  code={SETUP_COMMANDS.virtualboxNet}
+                  explanation="Garante que o tráfego de simulação nunca sai para a tua rede doméstica ou corporativa."
+                />
+                <CodeBlock
+                  title="2. Instalar Sysmon na VM Windows (PowerShell Admin)"
+                  language="powershell"
+                  code={SETUP_COMMANDS.sysmonInstall}
+                  explanation="Adiciona visibilidade de hashes SHA256, árvore de processos (ParentImage) e ligações de rede."
+                />
+                <CodeBlock
+                  title="3. Ativar auditd na VM Linux (Ubuntu Server)"
+                  language="bash"
+                  code={SETUP_COMMANDS.linuxAuditSetup}
+                  explanation="Regista alterações em /etc/passwd, /etc/shadow, sudoers e execuções de utilizadores."
+                />
+                <CodeBlock
+                  title="4. Template do Caderno de Investigação (caderno-lab.md)"
+                  language="text"
+                  code={SETUP_COMMANDS.notebookTemplate}
+                  explanation="Cria o hábito profissional de documentar snapshots, timestamps UTC e hipóteses."
+                />
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <CodeBlock
+                  title="1. Rede Isolada Host-Only (VirtualBox)"
+                  language="bash"
+                  code={SETUP_COMMANDS.virtualboxNet}
+                  explanation="Mesma rede Host-Only 192.168.56.0/24: atribua .15 à VM Linux Endpoint e .20 à VM Linux SIEM."
+                />
+                <CodeBlock
+                  title="2. VM Linux 1 (Endpoint 192.168.56.15) — SSH, rsyslog e auditd"
+                  language="bash"
+                  code={SETUP_COMMANDS_LAB2.linuxEndpointNetAndAudit}
+                  explanation="Monitoriza alterações de contas, sudoers, persistência cron e execução de comandos de utilizadores."
+                />
+                <CodeBlock
+                  title="3. VM Linux 2 (SIEM 192.168.56.20) — Firewall UFW estrita"
+                  language="bash"
+                  code={SETUP_COMMANDS_LAB2.linuxSiemFirewall}
+                  explanation="Permite ingestão (1514/1515 Wazuh ou 9997 Splunk) exclusivamente a partir da VM Endpoint .15."
+                />
+                <CodeBlock
+                  title="4. Testar conectividade Endpoint → SIEM e evento auth.log"
+                  language="bash"
+                  code={SETUP_COMMANDS_LAB2.linuxConnectivityTest}
+                  explanation="Confirma alcance de rede, porta aberta e gera um log identificável antes de ligar o agente."
+                />
+                <CodeBlock
+                  title="5. Template do Caderno de Investigação (caderno-lab2.md)"
+                  language="text"
+                  code={SETUP_COMMANDS_LAB2.notebookTemplateLab2}
+                  explanation="Regista snapshots limpos de ambas as VMs Linux, timestamps UTC e conclusões."
+                />
+              </div>
+            )}
 
             {/* Interactive Setup Checklist */}
             <section className="rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
               <div className="flex items-center justify-between gap-2">
                 <h3 className="font-display text-sm font-bold text-slate-900 dark:text-white">
-                  Checklist de Prontidão do Setup
+                  {isLab2
+                    ? 'Checklist de Prontidão — Setup Lab 2 (Linux + Linux)'
+                    : 'Checklist de Prontidão — Setup Lab 1 (Win + Linux)'}
                 </h3>
                 <span className="font-mono text-xs text-slate-500 tabular-nums dark:text-slate-400">
-                  {Object.values(state.step1Checks).filter(Boolean).length} / {STEP1_CHECKLIST.length}
+                  {Object.values(activeChecks).filter(Boolean).length} / {activeChecklist.length}
                 </span>
               </div>
               <ul className="mt-3 space-y-2">
-                {STEP1_CHECKLIST.map((item, idx) => (
+                {activeChecklist.map((item, idx) => (
                   <li key={idx}>
                     <label className="flex cursor-pointer items-start gap-2.5 rounded-lg p-2 text-xs leading-relaxed text-slate-700 transition-colors hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800/60">
                       <input
                         type="checkbox"
-                        checked={Boolean(state.step1Checks[idx])}
+                        checked={Boolean(activeChecks[idx])}
                         onChange={() =>
-                          setState((prev) => ({
-                            ...prev,
-                            step1Checks: { ...prev.step1Checks, [idx]: !prev.step1Checks[idx] },
-                          }))
+                          setState((prev) =>
+                            isLab2
+                              ? {
+                                  ...prev,
+                                  step1Lab2Checks: {
+                                    ...prev.step1Lab2Checks,
+                                    [idx]: !prev.step1Lab2Checks[idx],
+                                  },
+                                }
+                              : {
+                                  ...prev,
+                                  step1Checks: {
+                                    ...prev.step1Checks,
+                                    [idx]: !prev.step1Checks[idx],
+                                  },
+                                },
+                          )
                         }
                         className="mt-0.5 h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500"
                       />
-                      <span className={state.step1Checks[idx] ? 'line-through opacity-70' : ''}>
+                      <span className={activeChecks[idx] ? 'line-through opacity-70' : ''}>
                         {item}
                       </span>
                     </label>
@@ -648,7 +870,8 @@ export function SiemLabView({ onBackToDashboard }: SiemLabViewProps) {
               </ul>
             </section>
           </div>
-        )}
+          );
+        })()}
 
         {/* ============== STEP 2: GATHER SECURITY LOGS ============== */}
         {activeStep === 'logs' && (

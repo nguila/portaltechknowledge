@@ -211,6 +211,142 @@ export const STEP1_CHECKLIST = [
   'Amostras de logs guardadas numa pasta local e caderno de investigação iniciado.',
 ];
 
+// ---------- STEP 1 (OPÇÃO 2): SETUP LAB 2 (LINUX + LINUX SIEM) ----------
+export const LAB_HARDWARE_PROFILES_LINUX: LabHardwareProfile[] = [
+  {
+    name: 'Mínimo (Muito Leve)',
+    ram: '6–8 GB RAM total no host',
+    cpu: '4 cores',
+    disk: '50 GB SSD livre',
+    stack: 'VM Linux Endpoint Ubuntu (1–1,5 GB) + VM Linux SIEM Splunk/Wazuh (3–4 GB) + ~2 GB host',
+    note: 'Excelente para portáteis modestos: sem licença Windows nem interface gráfica pesada, arranca em poucos segundos.',
+  },
+  {
+    name: 'Recomendado',
+    ram: '12–16 GB RAM total no host',
+    cpu: '4–6+ cores',
+    disk: '80 GB SSD livre',
+    stack: 'VM Linux Endpoint Ubuntu (2 GB) + VM Linux SIEM Wazuh 4.x / Splunk (6 GB)',
+    note: 'Separação real de funções: os logs saem da máquina alvo para um servidor SIEM dedicado com boa folga de memória.',
+  },
+  {
+    name: 'Cloud (2 VMs Ubuntu)',
+    ram: 'Local leve + 2 instâncias Linux',
+    cpu: '1 vCPU Endpoint + 2 vCPUs SIEM',
+    disk: '20 GB + 40 GB SSD',
+    stack: 'VPC privada isolada ligando apenas o agente (1514/9997) ao servidor SIEM',
+    note: 'Desligue as duas VMs após estudar e restrinja o acesso Web (:443/:8000) exclusivamente ao seu IP público.',
+  },
+];
+
+export const LAB_COMPONENTS_LAB2 = [
+  {
+    component: 'VM Linux 1 (Alvo / Endpoint)',
+    tool: 'Ubuntu Server 24.04 LTS ou Debian 12 (sem ambiente gráfico)',
+    network: 'Host-Only 192.168.56.15/24 (NAT apenas temporário para updates)',
+    role: 'Gerar eventos reais Linux: autenticações SSH (auth.log), uso de sudo, alterações em /etc/passwd, tarefas cron e execuções via auditd.',
+  },
+  {
+    component: 'VM Linux 2 (SIEM Dedicado)',
+    tool: 'Ubuntu Server 24.04 LTS dedicada (Wazuh 4.x ou Splunk Enterprise)',
+    network: 'Host-Only 192.168.56.20/24',
+    role: 'Receber, indexar, pesquisar e correlacionar alertas numa máquina separada do endpoint monitorizado (boas práticas SOC).',
+  },
+  {
+    component: 'Agente / Forwarder Linux',
+    tool: 'Wazuh Agent (.deb) ou Splunk Universal Forwarder',
+    network: 'Saída TCP 1514/1515 (Wazuh) ou 9997 (Splunk) → 192.168.56.20',
+    role: 'Encaminhar continuamente /var/log/auth.log, /var/log/audit/audit.log e syslog de forma fiável e segura.',
+  },
+  {
+    component: 'Amostras de Logs Linux',
+    tool: 'Registos exportados do próprio lab (auth.log, audit.log, syslog em sample-logs/)',
+    network: 'Local (offline)',
+    role: 'Validar decoders, expressões regulares e regras mesmo quando a VM Endpoint estiver desligada.',
+  },
+  {
+    component: 'Caderno de Investigação',
+    tool: 'Obsidian, Logseq ou pasta Markdown (notes/ no Git)',
+    network: 'Local',
+    role: 'Documentar snapshots, timestamps UTC, hipóteses, falsos positivos e relatórios de incidentes Linux.',
+  },
+];
+
+export const SETUP_COMMANDS_LAB2 = {
+  linuxEndpointNetAndAudit: `# VM Linux 1 — Endpoint (192.168.56.15) — Instalar SSH, auditd e regras de seguranca
+sudo apt-get update && sudo apt-get install -y openssh-server rsyslog auditd audispd-plugins curl jq
+
+# Garantir que os logs de autenticacao e auditoria estao ativos
+sudo systemctl enable --now ssh rsyslog auditd
+
+# Regras essenciais para vigiar utilizadores, sudo, persistencia cron e comandos
+sudo tee /etc/audit/rules.d/99-soc-lab2.rules > /dev/null << 'EOF'
+-w /etc/passwd -p wa -k identity_changes
+-w /etc/shadow -p wa -k identity_changes
+-w /etc/group -p wa -k identity_changes
+-w /etc/sudoers -p wa -k sudoers_changes
+-w /etc/crontab -p wa -k cron_persistence
+-w /var/spool/cron/crontabs -p wa -k cron_persistence
+-a always,exit -F arch=b64 -S execve -F auid>=1000 -F auid!=4294967295 -k user_exec
+EOF
+
+sudo augenrules --load
+sudo auditctl -l | grep -E "identity_changes|sudoers_changes|cron_persistence|user_exec"`,
+  linuxSiemFirewall: `# VM Linux 2 — SIEM Dedicado (192.168.56.20) — Isolar ingestao por IP e porta
+sudo apt-get update && sudo apt-get install -y ufw curl jq
+
+# Permitir SSH local e ingestao APENAS vinda da VM Linux Endpoint (192.168.56.15)
+sudo ufw allow from 192.168.56.0/24 to any port 22 proto tcp
+sudo ufw allow from 192.168.56.15 to any port 1514 proto tcp   # Wazuh Agent logs
+sudo ufw allow from 192.168.56.15 to any port 1515 proto tcp   # Wazuh Agent enrollment
+sudo ufw allow from 192.168.56.15 to any port 9997 proto tcp   # Splunk Universal Forwarder
+
+# Permitir acesso a Web UI do SIEM apenas na rede Host-Only
+sudo ufw allow from 192.168.56.0/24 to any port 443 proto tcp    # Wazuh Dashboard
+sudo ufw allow from 192.168.56.0/24 to any port 8000 proto tcp   # Splunk Web UI
+sudo ufw --force enable && sudo ufw status verbose`,
+  linuxConnectivityTest: `# Executar na VM Linux 1 (Endpoint - 192.168.56.15) para validar comunicacao com o SIEM
+# 1. Confirmar alcance IP na rede Host-Only
+ip -br addr
+ping -c 3 192.168.56.20
+
+# 2. Testar porta do SIEM escolhido (substituir 1514 por 9997 no Splunk)
+nc -zv 192.168.56.20 1514 || nc -zv 192.168.56.20 9997
+
+# 3. Gerar evento de teste identificavel no auth.log e confirmar no Dashboard do SIEM
+logger -p auth.warning "MINI-SOC-LAB2-TESTE-01"
+sudo tail -n 5 /var/log/auth.log`,
+  notebookTemplateLab2: `# Lab SOC 2 (Linux + Linux) — Caderno de Investigação (YYYY-MM-DD)
+
+## Objetivo da sessão
+- Ex.: Detetar falhas SSH (brute force), uso de sudo anómalo e persistência em crontab.
+
+## Snapshots & Rede
+- VM Linux 1 (Endpoint): snapshot \`ubuntu-endpoint-clean-v1\` | IP \`192.168.56.15\`
+- VM Linux 2 (SIEM): snapshot \`ubuntu-siem-clean-v1\` | IP \`192.168.56.20\`
+- Modo de rede: Host-Only isolado (sem acesso WAN durante simulação)
+
+## Hipótese / Regra a validar
+- ...
+
+## Comandos executados (com hora UTC)
+- \`2026-12-29T10:15:00Z\` — ...
+
+## Observações / Campos úteis nos logs
+- Que campos em auth.log / audit.log permitiram confirmar origem e utilizador?
+
+## Próximo passo
+- ...`,
+};
+
+export const STEP1_CHECKLIST_LAB2 = [
+  'Rede Host-Only (192.168.56.0/24) criada e confirmada sem bridge para a rede pessoal.',
+  'VM Linux 1 (Endpoint — 192.168.56.15) com SSH, rsyslog, auditd e snapshot limpo.',
+  'VM Linux 2 (SIEM — 192.168.56.20) operacional e com UFW a aceitar ingestão apenas de .15.',
+  'Conectividade validada entre Endpoint e SIEM (TCP 1514/1515 Wazuh ou 9997 Splunk).',
+  'Evento teste MINI-SOC-LAB2-TESTE-01 visível no SIEM e caderno de investigação iniciado.',
+];
+
 // ---------- STEP 2: GATHER SECURITY LOGS ----------
 export interface SecurityEventDoc {
   id: string;
