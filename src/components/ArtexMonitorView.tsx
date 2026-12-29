@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
+  BookOpen,
   Clock,
   Database,
   ExternalLink,
@@ -25,11 +26,13 @@ import {
   ARTEX_KEY_METRICS,
 } from '../data/artexIntelData';
 
+import { ArtexManualTab } from './ArtexManualTab';
+
 interface ArtexMonitorViewProps {
   onBackToDashboard: () => void;
 }
 
-type MonitorTab = 'live' | 'incidents' | 'data-vectors' | 'cves' | 'sources';
+type MonitorTab = 'live' | 'incidents' | 'data-vectors' | 'cves' | 'sources' | 'manual';
 
 interface LiveHighlight {
   title: string;
@@ -363,6 +366,22 @@ export function ArtexMonitorView({ onBackToDashboard }: ArtexMonitorViewProps) {
             </button>
           );
         })}
+
+        <span className="mx-1 my-1 w-px shrink-0 bg-slate-200 dark:bg-slate-700" aria-hidden="true" />
+
+        <button
+          type="button"
+          onClick={() => setActiveTab('manual')}
+          aria-current={activeTab === 'manual' ? 'page' : undefined}
+          className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3.5 py-2 text-xs font-semibold transition-colors ${
+            activeTab === 'manual'
+              ? 'bg-blue-700 text-white dark:bg-blue-600 dark:text-white'
+              : 'bg-blue-50 text-blue-800 hover:bg-blue-100 dark:bg-blue-950/60 dark:text-blue-300 dark:hover:bg-blue-900/60'
+          }`}
+        >
+          <BookOpen className="h-3.5 w-3.5" aria-hidden="true" />
+          <span>Manual Local (Instalar &amp; Usar)</span>
+        </button>
       </nav>
 
       {/* Notice banner if live search unconfigured or errored */}
@@ -811,6 +830,9 @@ export function ArtexMonitorView({ onBackToDashboard }: ArtexMonitorViewProps) {
           </section>
         </div>
       )}
+
+      {/* ============== TAB 6: LOCAL INSTRUCTION MANUAL ============== */}
+      {activeTab === 'manual' && <ArtexManualTab />}
     </div>
   );
 }
