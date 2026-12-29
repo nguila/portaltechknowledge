@@ -36,8 +36,11 @@ import {
 } from '../types/knowledge';
 import { ArchitectureDiagram } from './ArchitectureDiagram';
 import { CodeBlock } from './CodeBlock';
+import { MicroK8sTab } from './MicroK8sTab';
 import { ModuleIcon } from './ModuleIcon';
 import { ModuleVisualIllustration } from './ModuleVisualIllustration';
+
+type LocalModuleTab = ModuleTab | 'microk8s';
 
 interface ModuleOverviewViewProps {
   module: ModuleData;
@@ -224,7 +227,7 @@ export function ModuleOverviewView({
   onBackToDashboard,
   onSelectChapter,
 }: ModuleOverviewViewProps) {
-  const [activeTab, setActiveTab] = useState<ModuleTab>(initialTab);
+  const [activeTab, setActiveTab] = useState<LocalModuleTab>(initialTab);
   const [projectLevelFilter, setProjectLevelFilter] = useState<'Todos' | ProjectLevel>('Todos');
   const [previewAssetId, setPreviewAssetId] = useState<string | null>(null);
   const [downloadedAssetId, setDownloadedAssetId] = useState<string | null>(null);
@@ -518,6 +521,26 @@ export function ModuleOverviewView({
             <span>Ferramentas</span>
             <span className="rounded bg-amber-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-amber-800 dark:bg-amber-950/70 dark:text-amber-300">
               {toolsGuide.tools.map((t) => t.name).join(' · ')}
+            </span>
+          </button>
+        )}
+
+        {module.id === 'kubernetes' && (
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'microk8s'}
+            onClick={() => setActiveTab('microk8s')}
+            className={`inline-flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-semibold transition-colors ${
+              activeTab === 'microk8s'
+                ? 'border-blue-700 text-blue-700 dark:border-blue-400 dark:text-blue-400'
+                : 'border-transparent text-slate-600 hover:border-slate-300 hover:text-slate-900 dark:text-slate-400 dark:hover:border-slate-700 dark:hover:text-slate-200'
+            }`}
+          >
+            <Layers className="h-4 w-4" aria-hidden="true" />
+            <span>MicroK8s (Linux)</span>
+            <span className="rounded bg-blue-50 px-1.5 py-0.5 font-mono text-[11px] font-medium text-blue-700 dark:bg-blue-950/70 dark:text-blue-300">
+              7 Passos
             </span>
           </button>
         )}
@@ -2283,6 +2306,9 @@ export function ModuleOverviewView({
           ))}
         </section>
       )}
+
+      {/* Conteúdo do Separador Exclusivo Kubernetes: MicroK8s no Linux */}
+      {module.id === 'kubernetes' && activeTab === 'microk8s' && <MicroK8sTab />}
     </div>
   );
 }
