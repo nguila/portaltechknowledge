@@ -13,6 +13,7 @@ export type PlatformModuleId =
   | 'study-planner'
   | 'siem-lab'
   | 'artex-monitor'
+  | 'kali-linux'
   | 'administration';
 
 export type ModuleReadinessStatus = 'ativo' | 'parcial' | 'em_preparacao';
@@ -41,6 +42,7 @@ export interface PlatformModuleCatalogItem {
     | 'CalendarClock'
     | 'ShieldAlert'
     | 'Radar'
+    | 'Terminal'
     | 'Settings2';
 }
 

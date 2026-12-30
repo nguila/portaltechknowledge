@@ -11,6 +11,7 @@ import { DashboardView } from './components/DashboardView';
 import { EvaluationParametersView } from './components/EvaluationParametersView';
 import { Header } from './components/Header';
 import { InterviewSimulatorView } from './components/InterviewSimulatorView';
+import { KaliToolsView } from './components/KaliToolsView';
 import { ManualsView } from './components/ManualsView';
 import { ModuleOverviewView } from './components/ModuleOverviewView';
 import { PecPrepView } from './components/PecPrepView';
@@ -56,6 +57,7 @@ type ViewMode =
   | { type: 'planner' }
   | { type: 'siem-lab' }
   | { type: 'artex-monitor' }
+  | { type: 'kali-linux' }
   | { type: 'admin' }
   | { type: 'search'; query: string };
 
@@ -74,6 +76,7 @@ function parseHash(): ViewMode {
   if (modId === 'planeamento') return { type: 'planner' };
   if (modId === 'lab-siem') return { type: 'siem-lab' };
   if (modId === 'artex-live') return { type: 'artex-monitor' };
+  if (modId === 'kali-linux') return { type: 'kali-linux' };
   if (modId === 'administracao') return { type: 'admin' };
 
   if (modId === 'competencias') {
@@ -365,6 +368,10 @@ export default function App() {
         window.location.hash = '#/artex-live';
         setView({ type: 'artex-monitor' });
         break;
+      case 'kali-linux':
+        window.location.hash = '#/kali-linux';
+        setView({ type: 'kali-linux' });
+        break;
       case 'administration':
         navigateAdmin();
         break;
@@ -464,6 +471,8 @@ export default function App() {
       ? 'siem-lab'
       : view.type === 'artex-monitor'
       ? 'artex-monitor'
+      : view.type === 'kali-linux'
+      ? 'kali-linux'
       : view.type === 'admin'
       ? 'administration'
       : 'dashboard';
@@ -509,6 +518,8 @@ export default function App() {
       ? 'Mini SOC Lab'
       : view.type === 'artex-monitor'
       ? 'Monitor ARTEX'
+      : view.type === 'kali-linux'
+      ? 'Kali Linux'
       : view.type === 'admin'
       ? 'Administração'
       : view.type === 'technical-english'
@@ -667,6 +678,10 @@ export default function App() {
 
           {view.type === 'artex-monitor' && (
             <ArtexMonitorView onBackToDashboard={navigateDashboard} />
+          )}
+
+          {view.type === 'kali-linux' && (
+            <KaliToolsView onBackToDashboard={navigateDashboard} />
           )}
 
           {view.type === 'admin' && <AdminView onBackToDashboard={navigateDashboard} />}

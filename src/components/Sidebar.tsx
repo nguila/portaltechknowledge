@@ -86,6 +86,7 @@ const PLATFORM_ICON_MAP: Record<PlatformModuleCatalogItem['iconKey'], typeof Lay
   CalendarClock,
   ShieldAlert,
   Radar,
+  Terminal,
   Settings2,
 };
 

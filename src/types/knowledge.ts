@@ -182,6 +182,11 @@ export interface DownloadableLabAsset {
   runHint: string;
 }
 
+export interface SetupCommonError {
+  error: string;
+  fix: string;
+}
+
 export interface ModuleSetupStep {
   phase: ModuleSetupPhase;
   appName: string;
@@ -189,6 +194,8 @@ export interface ModuleSetupStep {
   whatIsIt: string;
   description: string;
   prerequisites?: string[];
+  beginnerTip?: string;
+  commonErrors?: SetupCommonError[];
   code: CodeExample;
   commandDetails?: SetupCommandDetail[];
   howToRun: string[];
@@ -214,6 +221,10 @@ export interface ModuleSetupGuide {
   overviewExplanation: string;
   applications: string[];
   environmentNotes: string;
+  estimatedTime?: string;
+  beginnerDifficulty?: 'Iniciante' | 'Intermédio' | 'Intermédio-Avançado';
+  firstTimeSummary?: string;
+  cleanupCommand?: string;
   downloadableAssets?: DownloadableLabAsset[];
   steps: ModuleSetupStep[];
   localExamples: LocalPracticeExample[];

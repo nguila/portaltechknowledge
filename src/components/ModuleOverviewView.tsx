@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   ChevronDown,
   ChevronRight,
+  Circle,
   Clock,
   Copy,
   Cpu,
@@ -19,10 +20,13 @@ import {
   Info,
   Laptop,
   Layers,
+  Lightbulb,
   Play,
+  RotateCcw,
   ShieldAlert,
   Sparkles,
   Terminal,
+  Trash2,
   Wrench,
 } from 'lucide-react';
 import {
@@ -49,6 +53,62 @@ interface ModuleOverviewViewProps {
   onBackToDashboard: () => void;
   onSelectChapter: (chapterId: string, subtopicId?: string) => void;
 }
+
+const SETUP_PROGRESS_STORAGE_KEY = 'pj-science-module-setup-progress-v1';
+
+interface ModuleSetupProgressEntry {
+  completedSteps: Record<number, boolean>;
+  checkedCriteria: Record<string, boolean>;
+}
+
+type SetupProgressMap = Record<string, ModuleSetupProgressEntry>;
+
+const UNIVERSAL_BEGINNER_TIPS = [
+  {
+    title: 'O símbolo $ não se copia',
+    desc: 'Quando vir "$ docker ps", copie apenas "docker ps". O "$" indica apenas o início da linha no terminal.',
+  },
+  {
+    title: 'Um comando de cada vez',
+    desc: 'Execute e confirme que o comando anterior terminou sem erro vermelho antes de avançar para o seguinte.',
+  },
+  {
+    title: 'Parar logs ou servidores',
+    desc: 'Se o terminal ficar "preso" a mostrar logs em tempo real, prima Ctrl + C para devolver o controlo.',
+  },
+  {
+    title: 'Limpe o ambiente no final',
+    desc: 'Use o comando de limpeza no fim do guia para libertar RAM, espaço em disco e portas locais.',
+  },
+];
+
+function loadSetupProgress(): SetupProgressMap {
+  try {
+    const raw = window.localStorage.getItem(SETUP_PROGRESS_STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw) as unknown;
+    return parsed && typeof parsed === 'object' ? (parsed as SetupProgressMap) : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSetupProgress(data: SetupProgressMap): void {
+  try {
+    window.localStorage.setItem(SETUP_PROGRESS_STORAGE_KEY, JSON.stringify(data));
+  } catch {
+    // Ignore storage quota or private-browsing errors
+  }
+}
+
+const DIFFICULTY_BADGE_STYLES: Record<string, string> = {
+  Iniciante:
+    'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900/60 dark:bg-emerald-950/50 dark:text-emerald-300',
+  Intermédio:
+    'border-blue-200 bg-blue-50 text-blue-800 dark:border-blue-900/60 dark:bg-blue-950/50 dark:text-blue-300',
+  'Intermédio-Avançado':
+    'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900/60 dark:bg-amber-950/50 dark:text-amber-300',
+};
 
 const PHASE_STYLES: Record<ModuleSetupPhase, { num: string; badge: string }> = {
   Instalar: {
@@ -235,12 +295,66 @@ export function ModuleOverviewView({
   const [expandedChapters, setExpandedChapters] = useState<Record<string, boolean>>(() =>
     Object.fromEntries(module.chapters.map((c) => [c.id, true]))
   );
+  const [setupProgress, setSetupProgress] = useState<SetupProgressMap>(() => loadSetupProgress());
 
   useEffect(() => {
     setActiveTab(initialTab);
     setProjectLevelFilter('Todos');
     setPreviewAssetId(null);
   }, [initialTab, module.id]);
+
+  const updateModuleSetupProgress = (
+    moduleId: string,
+    updater: (prev: ModuleSetupProgressEntry) => ModuleSetupProgressEntry
+  ) => {
+    setSetupProgress((current) => {
+      const existing: ModuleSetupProgressEntry = current[moduleId] ?? {
+        completedSteps: {},
+        checkedCriteria: {},
+      };
+      const next: SetupProgressMap = {
+        ...current,
+        [moduleId]: updater(existing),
+      };
+      saveSetupProgress(next);
+      return next;
+    });
+  };
+
+  const toggleSetupStepDone = (moduleId: string, stepIdx: number) => {
+    updateModuleSetupProgress(moduleId, (prev) => ({
+      ...prev,
+      completedSteps: {
+        ...prev.completedSteps,
+        [stepIdx]: !prev.completedSteps[stepIdx],
+      },
+    }));
+  };
+
+  const toggleSetupCriterion = (moduleId: string, stepIdx: number, critIdx: number) => {
+    const key = `${stepIdx}-${critIdx}`;
+    updateModuleSetupProgress(moduleId, (prev) => ({
+      ...prev,
+      checkedCriteria: {
+        ...prev.checkedCriteria,
+        [key]: !prev.checkedCriteria[key],
+      },
+    }));
+  };
+
+  const resetModuleSetupProgress = (moduleId: string) => {
+    setSetupProgress((current) => {
+      const next = { ...current };
+      delete next[moduleId];
+      saveSetupProgress(next);
+      return next;
+    });
+  };
+
+  const currentSetupProgress: ModuleSetupProgressEntry = setupProgress[module.id] ?? {
+    completedSteps: {},
+    checkedCriteria: {},
+  };
 
   const handleDownloadAsset = (id: string, filename: string, content: string) => {
     triggerTextDownload(filename, content);
@@ -664,7 +778,7 @@ export function ModuleOverviewView({
       {activeTab === 'setup' && setupGuide && (
         <section role="tabpanel" className="mt-7 space-y-8">
           <div className="rounded-xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <div className="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400">
                   Manual Operacional · Instalar → Configurar → Testar
@@ -672,6 +786,24 @@ export function ModuleOverviewView({
                 <h2 className="mt-1 font-display text-xl font-bold text-slate-900 dark:text-white">
                   {setupGuide.title}
                 </h2>
+              </div>
+              <div className="flex flex-wrap items-center gap-2 text-xs">
+                {setupGuide.estimatedTime && (
+                  <span className="inline-flex items-center gap-1.5 rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-medium text-slate-700 tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+                    <Clock className="h-3.5 w-3.5 text-slate-500 dark:text-slate-400" aria-hidden="true" />
+                    {setupGuide.estimatedTime}
+                  </span>
+                )}
+                {setupGuide.beginnerDifficulty && (
+                  <span
+                    className={`rounded-md border px-2.5 py-1 font-semibold ${DIFFICULTY_BADGE_STYLES[setupGuide.beginnerDifficulty] ?? DIFFICULTY_BADGE_STYLES.Iniciante}`}
+                  >
+                    {setupGuide.beginnerDifficulty}
+                  </span>
+                )}
+                <span className="rounded-md border border-slate-200 bg-slate-50 px-2.5 py-1 font-mono font-medium text-slate-600 tabular-nums dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                  {setupGuide.steps.length} etapas
+                </span>
               </div>
             </div>
 
@@ -688,6 +820,34 @@ export function ModuleOverviewView({
               <p className="mt-1.5 text-sm leading-relaxed text-slate-600 dark:text-slate-300">
                 {setupGuide.overviewExplanation}
               </p>
+            </div>
+
+            {/* Comece Aqui — Guia para Iniciantes */}
+            <div className="mt-4 rounded-xl border border-emerald-200/90 bg-emerald-50/50 p-4 dark:border-emerald-900/50 dark:bg-emerald-950/20">
+              <div className="flex items-center gap-2 text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+                <Lightbulb className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                <span>Comece Aqui (Guia para Iniciantes)</span>
+              </div>
+              {setupGuide.firstTimeSummary && (
+                <p className="mt-1.5 text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                  {setupGuide.firstTimeSummary}
+                </p>
+              )}
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                {UNIVERSAL_BEGINNER_TIPS.map((tip) => (
+                  <div
+                    key={tip.title}
+                    className="rounded-lg border border-emerald-200/70 bg-white/85 px-3 py-2.5 dark:border-emerald-900/40 dark:bg-slate-900/75"
+                  >
+                    <div className="text-xs font-semibold text-slate-900 dark:text-white">
+                      {tip.title}
+                    </div>
+                    <p className="mt-1 text-[11px] leading-relaxed text-slate-600 dark:text-slate-300">
+                      {tip.desc}
+                    </p>
+                  </div>
+                ))}
+              </div>
             </div>
 
             {/* Aplicações abrangidas */}
@@ -713,6 +873,82 @@ export function ModuleOverviewView({
                 {setupGuide.environmentNotes}
               </span>
             </div>
+
+            {/* Progresso do Laboratório + Atalhos Rápidos */}
+            {(() => {
+              const totalSteps = setupGuide.steps.length;
+              const completedCount = setupGuide.steps.filter(
+                (_, sIdx) => currentSetupProgress.completedSteps[sIdx]
+              ).length;
+              const pct = totalSteps > 0 ? Math.round((completedCount / totalSteps) * 100) : 0;
+              const hasAnyProgress =
+                completedCount > 0 ||
+                Object.values(currentSetupProgress.checkedCriteria).some(Boolean);
+
+              return (
+                <div className="mt-4 rounded-lg border border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-800/35">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-semibold text-slate-900 dark:text-white">
+                      <span>O seu progresso neste laboratório</span>
+                      <span className="font-mono text-xs font-bold text-emerald-700 tabular-nums dark:text-emerald-400">
+                        {completedCount}/{totalSteps} etapas ({pct}%)
+                      </span>
+                    </div>
+                    {hasAnyProgress && (
+                      <button
+                        type="button"
+                        onClick={() => resetModuleSetupProgress(module.id)}
+                        className="inline-flex items-center gap-1 rounded-md border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-600 transition-colors hover:border-slate-400 hover:text-slate-900 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300 dark:hover:text-white"
+                      >
+                        <RotateCcw className="h-3 w-3" aria-hidden="true" />
+                        <span>Reiniciar progresso</span>
+                      </button>
+                    )}
+                  </div>
+                  <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-slate-200 dark:bg-slate-700">
+                    <div
+                      className="h-full rounded-full bg-emerald-600 transition-all duration-300 dark:bg-emerald-500"
+                      style={{ width: `${pct}%` }}
+                    />
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {setupGuide.steps.map((step, sIdx) => {
+                      const isDone = Boolean(currentSetupProgress.completedSteps[sIdx]);
+                      const numLabel = String(sIdx + 1).padStart(2, '0');
+                      return (
+                        <button
+                          key={`jump-${sIdx}`}
+                          type="button"
+                          onClick={() => {
+                            const el = document.getElementById(`setup-step-${module.id}-${sIdx}`);
+                            el?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                          }}
+                          className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 text-xs font-medium transition-colors ${
+                            isDone
+                              ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/50 dark:text-emerald-300'
+                              : 'border-slate-200 bg-white text-slate-700 hover:border-blue-400 hover:text-blue-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:border-blue-500 dark:hover:text-blue-400'
+                          }`}
+                        >
+                          {isDone ? (
+                            <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                          ) : (
+                            <span className="font-mono text-[11px] font-semibold text-slate-400 tabular-nums">
+                              {numLabel}
+                            </span>
+                          )}
+                          <span>{step.phase}</span>
+                          {setupGuide.steps.length > 3 && (
+                            <span className="max-w-[140px] truncate text-[11px] text-slate-500 dark:text-slate-400">
+                              · {step.appName}
+                            </span>
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })()}
 
             <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-4 dark:border-slate-800">
               <span className="text-xs text-slate-500 dark:text-slate-400">
@@ -861,22 +1097,57 @@ export function ModuleOverviewView({
 
             {setupGuide.steps.map((step, idx) => {
               const pStyle = PHASE_STYLES[step.phase];
+              const stepNum = String(idx + 1).padStart(2, '0');
+              const isStepDone = Boolean(currentSetupProgress.completedSteps[idx]);
+              const checkedCritCount = step.verificationCriteria.filter(
+                (_, cIdx) => currentSetupProgress.checkedCriteria[`${idx}-${cIdx}`]
+              ).length;
+
               return (
                 <article
                   key={`${step.phase}-${idx}`}
-                  className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900"
+                  id={`setup-step-${module.id}-${idx}`}
+                  className={`scroll-mt-24 rounded-xl border bg-white p-5 sm:p-6 transition-colors dark:bg-slate-900 ${
+                    isStepDone
+                      ? 'border-emerald-300/90 dark:border-emerald-800/80'
+                      : 'border-slate-200 dark:border-slate-800'
+                  }`}
                 >
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span
-                      className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold ${pStyle.badge}`}
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <span
+                        className={`inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 font-mono text-xs font-semibold tabular-nums ${pStyle.badge}`}
+                      >
+                        <span>{setupGuide.steps.length > 3 ? stepNum : pStyle.num}</span>
+                        <span>·</span>
+                        <span>{step.phase}</span>
+                      </span>
+                      <span className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">
+                        {step.appName}
+                      </span>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => toggleSetupStepDone(module.id, idx)}
+                      className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors ${
+                        isStepDone
+                          ? 'border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100 dark:border-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+                          : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-emerald-400 hover:bg-emerald-50 hover:text-emerald-800 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-600 dark:hover:text-emerald-300'
+                      }`}
                     >
-                      <span>{pStyle.num}</span>
-                      <span>·</span>
-                      <span>{step.phase}</span>
-                    </span>
-                    <span className="font-mono text-xs font-medium text-slate-500 dark:text-slate-400">
-                      {step.appName}
-                    </span>
+                      {isStepDone ? (
+                        <>
+                          <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" aria-hidden="true" />
+                          <span>Etapa concluída</span>
+                        </>
+                      ) : (
+                        <>
+                          <Circle className="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+                          <span>Marcar como concluída</span>
+                        </>
+                      )}
+                    </button>
                   </div>
 
                   <h4 className="mt-3 font-display text-lg font-bold text-slate-900 dark:text-white">
@@ -899,7 +1170,7 @@ export function ModuleOverviewView({
                   {step.prerequisites && step.prerequisites.length > 0 && (
                     <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50/80 px-4 py-3 dark:border-slate-800 dark:bg-slate-800/40">
                       <div className="text-xs font-semibold text-slate-700 dark:text-slate-200">
-                        Pré-requisitos
+                        Antes de começar (Pré-requisitos)
                       </div>
                       <ul className="mt-1.5 space-y-1 text-xs text-slate-600 dark:text-slate-400">
                         {step.prerequisites.map((req, rIdx) => (
@@ -909,6 +1180,21 @@ export function ModuleOverviewView({
                           </li>
                         ))}
                       </ul>
+                    </div>
+                  )}
+
+                  {step.beginnerTip && (
+                    <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-sky-200/90 bg-sky-50/60 px-4 py-3 dark:border-sky-900/50 dark:bg-sky-950/25">
+                      <Lightbulb
+                        className="mt-0.5 h-4 w-4 shrink-0 text-sky-700 dark:text-sky-400"
+                        aria-hidden="true"
+                      />
+                      <div className="text-xs leading-relaxed text-slate-700 dark:text-slate-200">
+                        <span className="font-semibold text-sky-900 dark:text-sky-300">
+                          Dica para Iniciantes:{' '}
+                        </span>
+                        {step.beginnerTip}
+                      </div>
                     </div>
                   )}
 
@@ -1029,24 +1315,125 @@ export function ModuleOverviewView({
                   </div>
 
                   <div className="mt-4 rounded-lg border border-emerald-200/80 bg-emerald-50/40 px-4 py-3 dark:border-emerald-900/50 dark:bg-emerald-950/20">
-                    <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">
-                      Critérios de Validação
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="text-xs font-semibold text-emerald-900 dark:text-emerald-300">
+                        Critérios de Validação (clique para marcar cada verificação)
+                      </div>
+                      <span className="font-mono text-[11px] font-semibold text-emerald-700 tabular-nums dark:text-emerald-400">
+                        {checkedCritCount}/{step.verificationCriteria.length} validados
+                      </span>
                     </div>
                     <ul className="mt-2 space-y-1.5 text-xs leading-relaxed text-slate-700 dark:text-slate-300">
-                      {step.verificationCriteria.map((crit, cIdx) => (
-                        <li key={cIdx} className="flex items-start gap-2">
-                          <CheckCircle2
-                            className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600 dark:text-emerald-400"
-                            aria-hidden="true"
-                          />
-                          <span>{crit}</span>
-                        </li>
-                      ))}
+                      {step.verificationCriteria.map((crit, cIdx) => {
+                        const isChecked = Boolean(
+                          currentSetupProgress.checkedCriteria[`${idx}-${cIdx}`]
+                        );
+                        return (
+                          <li key={cIdx}>
+                            <button
+                              type="button"
+                              onClick={() => toggleSetupCriterion(module.id, idx, cIdx)}
+                              className="flex w-full items-start gap-2 rounded-md px-1.5 py-1 text-left transition-colors hover:bg-emerald-100/60 dark:hover:bg-emerald-900/30"
+                            >
+                              {isChecked ? (
+                                <CheckCircle2
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600 dark:text-emerald-400"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Circle
+                                  className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500/70 dark:text-emerald-600"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              <span
+                                className={
+                                  isChecked
+                                    ? 'text-slate-500 line-through dark:text-slate-400'
+                                    : ''
+                                }
+                              >
+                                {crit}
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
                     </ul>
                   </div>
+
+                  {step.commonErrors && step.commonErrors.length > 0 && (
+                    <div className="mt-4 rounded-lg border border-amber-200/90 bg-amber-50/50 px-4 py-3 dark:border-amber-900/50 dark:bg-amber-950/20">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold text-amber-900 dark:text-amber-300">
+                        <AlertTriangle
+                          className="h-3.5 w-3.5 shrink-0 text-amber-600 dark:text-amber-400"
+                          aria-hidden="true"
+                        />
+                        <span>Se algo correr mal (Erros Comuns e Soluções)</span>
+                      </div>
+                      <div className="mt-2.5 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+                        {step.commonErrors.map((item, errIdx) => (
+                          <div
+                            key={errIdx}
+                            className="rounded-lg border border-amber-200/70 bg-white/85 p-3 text-xs dark:border-amber-900/40 dark:bg-slate-900/75"
+                          >
+                            <div className="font-semibold text-amber-950 dark:text-amber-200">
+                              Erro: {item.error}
+                            </div>
+                            <p className="mt-1 leading-relaxed text-slate-600 dark:text-slate-300">
+                              <strong className="font-semibold text-emerald-800 dark:text-emerald-400">
+                                Solução:{' '}
+                              </strong>
+                              {item.fix}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                 </article>
               );
             })}
+
+            {/* Como Parar e Limpar o Laboratório */}
+            {setupGuide.cleanupCommand && (() => {
+              const cleanupKey = `${module.id}-cleanup-cmd`;
+              const isCleanupCopied = copiedCmdKey === cleanupKey;
+              return (
+                <div className="rounded-xl border border-slate-200 bg-white p-5 sm:p-6 dark:border-slate-800 dark:bg-slate-900">
+                  <div className="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
+                    <Trash2 className="h-4 w-4 text-slate-600 dark:text-slate-400" aria-hidden="true" />
+                    <span>Como Parar e Limpar o Laboratório</span>
+                  </div>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+                    Quando terminar de testar, execute o comando abaixo no mesmo terminal para libertar memória RAM, espaço em disco e portas locais ocupadas pelo laboratório.
+                  </p>
+                  <div className="mt-3 flex items-center justify-between gap-3 overflow-hidden rounded-lg border border-slate-800 bg-slate-950 px-3.5 py-2.5">
+                    <code className="overflow-x-auto whitespace-nowrap font-mono text-xs text-sky-300">
+                      $ {setupGuide.cleanupCommand}
+                    </code>
+                    <button
+                      type="button"
+                      onClick={() => handleCopyCommand(cleanupKey, setupGuide.cleanupCommand!)}
+                      className="inline-flex shrink-0 items-center gap-1 rounded border border-slate-700 bg-slate-800 px-2.5 py-1 text-[11px] font-medium text-slate-200 transition-colors hover:bg-slate-700"
+                      aria-label="Copiar comando de limpeza"
+                    >
+                      {isCleanupCopied ? (
+                        <>
+                          <Check className="h-3 w-3 text-emerald-400" aria-hidden="true" />
+                          <span>Copiado</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="h-3 w-3" aria-hidden="true" />
+                          <span>Copiar</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                </div>
+              );
+            })()}
           </div>
 
           {/* Parte 2: Exemplos Práticos Simples para Executar Localmente */}

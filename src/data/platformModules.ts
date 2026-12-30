@@ -170,8 +170,20 @@ export const PLATFORM_MODULES: PlatformModuleCatalogItem[] = [
     iconKey: 'Radar',
   },
   {
-    id: 'administration',
+    id: 'kali-linux',
     order: 15,
+    title: 'Kali Linux: Ferramentas & Laboratório',
+    shortTitle: 'Kali Linux',
+    description:
+      'Catálogo completo das 14 categorias oficiais do Kali Linux com metapacotes, exemplos seguros de comandos, interpretação de resultados, workflows de lab e deteção Blue Team.',
+    routeHash: '#/kali-linux',
+    status: 'ativo',
+    phaseNote: 'Operacional (14 categorias + 98 ferramentas)',
+    iconKey: 'Terminal',
+  },
+  {
+    id: 'administration',
+    order: 16,
     title: 'Administração',
     shortTitle: 'Administração',
     description:
